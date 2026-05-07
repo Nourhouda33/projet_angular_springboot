@@ -1,0 +1,453 @@
+/* ============================================
+   Manage Categories Component - Modern Design
+   Aligned with FermeDirecte Design Charter
+   ============================================ */
+
+.manage-categories-page {
+  padding: 24px 20px 60px;
+  max-width: 1400px;
+  margin: 0 auto;
+  animation: fadeIn 0.3s ease;
+
+  $green: #22c55e;
+  $green-dark: #16a34a;
+  $green-bg: #f0fdf4;
+  $green-bg-soft: #dcfce7;
+  $text-primary: #111827;
+  $text-secondary: #4b5563;
+  $text-muted: #9ca3af;
+  $border: #e5e7eb;
+  $bg: #f9fafb;
+
+  /* ===== Page Header ===== */
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding: 24px 28px;
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
+
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 26px;
+      font-weight: 800;
+      color: #111827;
+      margin: 0 0 4px;
+      letter-spacing: -.5px;
+
+      mat-icon {
+        font-size: 28px;
+        width: 28px;
+        height: 28px;
+        color: #22c55e;
+      }
+    }
+
+    p {
+      color: #6b7280;
+      margin: 0;
+      font-size: 14px;
+      font-weight: 500;
+    }
+  }
+
+  /* ===== Form Card ===== */
+  .form-card {
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    overflow: hidden;
+
+    mat-card-header {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      color: white;
+      padding: 16px 24px;
+      margin: 0;
+      border-radius: 0;
+
+      mat-card-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0;
+        color: white;
+
+        mat-icon {
+          font-size: 22px;
+          width: 22px;
+          height: 22px;
+        }
+      }
+    }
+
+    mat-card-content {
+      padding: 24px;
+    }
+
+    .form-row {
+      margin-bottom: 12px;
+
+      .full-width { width: 100%; }
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #e5e7eb;
+
+      button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+      }
+    }
+  }
+
+  /* ===== List Card ===== */
+  .list-card {
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    overflow: hidden;
+
+    mat-card-header {
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      color: white;
+      padding: 16px 24px;
+      margin: 0;
+      border-radius: 0;
+
+      mat-card-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0;
+        color: white;
+
+        mat-icon {
+          font-size: 22px;
+          width: 22px;
+          height: 22px;
+        }
+      }
+    }
+
+    mat-card-content { padding: 0; }
+  }
+
+  /* ===== Filters Bar ===== */
+  .filters-bar {
+    display: flex;
+    gap: 16px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #e5e7eb;
+    flex-wrap: wrap;
+    background: #ffffff;
+
+    .search-field {
+      flex: 1;
+      min-width: 250px;
+      margin-bottom: 0;
+    }
+
+    .filter-field {
+      min-width: 160px;
+      margin-bottom: 0;
+    }
+
+    mat-form-field {
+      font-size: 14px;
+    }
+  }
+
+  /* ===== Loading ===== */
+  .loading-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 24px;
+    gap: 16px;
+
+    p {
+      color: #9ca3af;
+      margin: 0;
+      font-size: 14px;
+      font-weight: 500;
+    }
+  }
+
+  /* ===== Table ===== */
+  .table-container {
+    overflow-x: auto;
+
+    .categories-table {
+      width: 100%;
+
+      th {
+        background: #f9fafb;
+        font-weight: 700;
+        color: #16a34a;
+        padding: 14px 16px;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid #e5e7eb;
+      }
+
+      td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #f3f4f6;
+        color: #111827;
+      }
+
+      tr:hover td { background: #f0fdf4; }
+
+      .category-name {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .tree-icon {
+          color: #9ca3af;
+          font-size: 20px;
+          width: 20px;
+          height: 20px;
+        }
+
+        strong { color: #111827; font-weight: 600; }
+      }
+
+      .description-text {
+        color: #4b5563;
+        font-size: 13px;
+        display: block;
+        max-width: 300px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .parent-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        background: #f0fdf4;
+        color: #16a34a;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .root-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 10px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+
+        mat-icon { font-size: 14px; width: 14px; height: 14px; }
+      }
+
+      .sub-count {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 10px;
+        background: #fffbeb;
+        color: #d97706;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+
+        mat-icon { font-size: 14px; width: 14px; height: 14px; }
+      }
+
+      .no-sub { color: #d1d5db; }
+
+      .action-buttons {
+        display: flex;
+        gap: 6px;
+
+        button {
+          width: 34px;
+          height: 34px;
+          border-radius: 8px;
+          transition: transform .15s ease;
+
+          &:hover { transform: scale(1.1); }
+
+          mat-icon { font-size: 18px; width: 18px; height: 18px; }
+        }
+      }
+    }
+  }
+
+  /* ===== Empty State ===== */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 24px;
+    text-align: center;
+
+    .empty-icon {
+      margin-bottom: 16px;
+      width: 72px;
+      height: 72px;
+      background: #f0fdf4;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      mat-icon {
+        font-size: 40px;
+        width: 40px;
+        height: 40px;
+        color: #22c55e;
+      }
+    }
+
+    h3 { color: #111827; margin: 0 0 8px; font-size: 18px; font-weight: 700; }
+    p { color: #6b7280; margin: 0; font-size: 14px; }
+  }
+}
+
+/* ===== Animations ===== */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* ===== Responsive Design ===== */
+@media (max-width: 1024px) {
+  .manage-categories-page {
+    .table-container {
+      .categories-table {
+        .description-text {
+          max-width: 200px;
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .manage-categories-page {
+    padding: var(--spacing-md);
+
+    .page-header h2 {
+      font-size: 22px;
+
+      mat-icon {
+        font-size: 28px;
+        width: 28px;
+        height: 28px;
+      }
+    }
+
+    .form-card,
+    .list-card {
+      mat-card-header {
+        padding: var(--spacing-md) var(--spacing-lg);
+
+        mat-card-title {
+          font-size: 16px;
+
+          mat-icon {
+            font-size: 20px;
+            width: 20px;
+            height: 20px;
+          }
+        }
+      }
+
+      mat-card-content {
+        padding: var(--spacing-lg);
+      }
+    }
+
+    .table-container {
+      .categories-table {
+        font-size: 13px;
+
+        th, td {
+          padding: 12px 8px;
+        }
+
+        .description-text {
+          max-width: 150px;
+        }
+
+        .action-buttons {
+          flex-direction: column;
+          gap: 4px;
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .manage-categories-page {
+    .form-actions {
+      flex-direction: column;
+
+      button {
+        width: 100%;
+      }
+    }
+
+    .table-container {
+      .categories-table {
+        .category-name strong {
+          font-size: 13px;
+        }
+
+        .parent-badge,
+        .root-badge,
+        .sub-count {
+          font-size: 10px;
+          padding: 4px 8px;
+        }
+      }
+    }
+  }
+}

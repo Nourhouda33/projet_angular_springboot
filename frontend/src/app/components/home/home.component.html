@@ -1,0 +1,171 @@
+<!-- Home Page -->
+<div class="home-page">
+
+  <!-- ── HERO ── -->
+  <section class="home-hero">
+    <div class="home-hero__content">
+      <h1 class="home-hero__title">
+        Des produits frais,<br>
+        <span class="home-hero__accent">de nos fermes à votre table</span>
+      </h1>
+      <p class="home-hero__subtitle">
+        Soutenez les agriculteurs tunisiens et savourez le meilleur de notre terroir.
+      </p>
+      <div class="home-hero__actions">
+        <a routerLink="/products" mat-raised-button color="primary" class="home-hero__btn">
+          🛒 Découvrir nos produits
+        </a>
+      </div>
+    </div>
+    <div class="home-hero__illustration">
+      <img src="assets/images/hero-farmer.png" alt="Fermier avec des légumes frais" class="home-hero__img">
+    </div>
+  </section>
+
+  <!-- ── TOP PRODUITS ── -->
+  <section class="top-products">
+    <div class="top-products__header">
+      <div class="top-products__title-wrap">
+        <span class="top-products__badge">🏆</span>
+        <h2 class="top-products__title">Top produits</h2>
+        <span class="top-products__subtitle">Les plus populaires du moment</span>
+      </div>
+      <a routerLink="/products" class="top-products__see-all">Voir tout →</a>
+    </div>
+
+    <!-- Skeleton loading -->
+    <div class="top-products__skeleton" *ngIf="isLoading">
+      <div class="skeleton-card" *ngFor="let i of [1,2,3,4]">
+        <div class="skeleton-img"></div>
+        <div class="skeleton-body">
+          <div class="skeleton-line skeleton-line--short"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line skeleton-line--medium"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Carousel -->
+    <div class="top-products__carousel" *ngIf="!isLoading && topProducts.length > 0">
+      <button class="carousel-nav carousel-nav--prev"
+              [disabled]="!canPrev"
+              (click)="prevSlide()"
+              aria-label="Précédent">
+        ‹
+      </button>
+
+      <div class="carousel-track">
+        <article class="product-card"
+                 *ngFor="let product of visibleProducts"
+                 (click)="viewProduct(product.id)">
+
+          <div class="product-card__img-wrap">
+            <img *ngIf="product.imageUrl"
+                 [src]="product.imageUrl"
+                 [alt]="product.nom"
+                 class="product-card__img"
+                 loading="lazy"
+                 (error)="product.imageUrl = ''">
+            <div class="product-card__img-placeholder" *ngIf="!product.imageUrl">
+              {{ getCategoryEmoji(product.category || '') }}
+            </div>
+            <span class="product-card__badge" *ngIf="hasPromo(product)">
+              -{{ getDiscountPercent(product) }}%
+            </span>
+          </div>
+
+          <div class="product-card__body">
+            <p class="product-card__category" *ngIf="product.category">
+              {{ getCategoryEmoji(product.category) }} {{ product.category }}
+            </p>
+            <h3 class="product-card__name">{{ product.nom }}</h3>
+            <p class="product-card__seller" *ngIf="product.nomVendeur">
+              🏡 {{ product.nomVendeur }}
+            </p>
+            <div class="product-card__footer">
+              <div class="product-card__price">
+                <span class="product-card__price-current">
+                  {{ getEffectivePrice(product) | number:'1.2-2' }} DT
+                </span>
+                <span class="product-card__price-old" *ngIf="hasPromo(product)">
+                  {{ product.prix | number:'1.2-2' }} DT
+                </span>
+              </div>
+              <button class="product-card__add"
+                      (click)="addToCart(product, $event)"
+                      [disabled]="product.stock === 0"
+                      aria-label="Ajouter au panier">
+                {{ product.stock > 0 ? '🛒' : '✕' }}
+              </button>
+            </div>
+          </div>
+
+        </article>
+      </div>
+
+      <button class="carousel-nav carousel-nav--next"
+              [disabled]="!canNext"
+              (click)="nextSlide()"
+              aria-label="Suivant">
+        ›
+      </button>
+    </div>
+
+    <!-- Grille complète (fallback si peu de produits) -->
+    <div class="top-products__grid" *ngIf="!isLoading && topProducts.length > 0 && topProducts.length <= visibleCount">
+      <article class="product-card"
+               *ngFor="let product of topProducts"
+               (click)="viewProduct(product.id)">
+        <div class="product-card__img-wrap">
+          <img *ngIf="product.imageUrl" [src]="product.imageUrl" [alt]="product.nom"
+               class="product-card__img" loading="lazy" (error)="product.imageUrl = ''">
+          <div class="product-card__img-placeholder" *ngIf="!product.imageUrl">
+            {{ getCategoryEmoji(product.category || '') }}
+          </div>
+          <span class="product-card__badge" *ngIf="hasPromo(product)">-{{ getDiscountPercent(product) }}%</span>
+        </div>
+        <div class="product-card__body">
+          <p class="product-card__category" *ngIf="product.category">{{ product.category }}</p>
+          <h3 class="product-card__name">{{ product.nom }}</h3>
+          <div class="product-card__footer">
+            <span class="product-card__price-current">{{ getEffectivePrice(product) | number:'1.2-2' }} DT</span>
+            <button class="product-card__add" (click)="addToCart(product, $event)"
+                    [disabled]="product.stock === 0">
+              {{ product.stock > 0 ? '🛒' : '✕' }}
+            </button>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="top-products__empty" *ngIf="!isLoading && topProducts.length === 0">
+      <p>Aucun produit disponible pour le moment.</p>
+      <a routerLink="/products" mat-stroked-button color="primary">Voir le catalogue</a>
+    </div>
+  </section>
+
+  <!-- ── AVANTAGES ── -->
+  <section class="home-features">
+    <div class="home-feature">
+      <span class="home-feature__icon">🌿</span>
+      <h3>100% naturels</h3>
+      <p>Produits cultivés sans pesticides, directement des fermes tunisiennes.</p>
+    </div>
+    <div class="home-feature">
+      <span class="home-feature__icon">🚚</span>
+      <h3>Livraison rapide</h3>
+      <p>Commandez aujourd'hui, recevez demain dans toute la Tunisie.</p>
+    </div>
+    <div class="home-feature">
+      <span class="home-feature__icon">✅</span>
+      <h3>Producteurs certifiés</h3>
+      <p>Chaque vendeur est vérifié et certifié par notre équipe.</p>
+    </div>
+    <div class="home-feature">
+      <span class="home-feature__icon">💚</span>
+      <h3>Circuit court</h3>
+      <p>Soutenez l'agriculture locale et réduisez votre empreinte carbone.</p>
+    </div>
+  </section>
+
+</div>

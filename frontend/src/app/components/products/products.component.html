@@ -1,0 +1,419 @@
+<!-- =====================================================
+     FermeDirecte — Products Page (Modern UI)
+     ===================================================== -->
+
+<div class="products-page">
+
+  <!-- ── HERO BANNER ── -->
+  <section class="hero">
+    <div class="hero__content">
+      <h1 class="hero__title">
+        Des produits frais,<br>
+        <span class="hero__title-accent">de nos fermes à votre table</span>
+      </h1>
+      <p class="hero__subtitle">
+        Soutenez les agriculteurs tunisiens et savourez<br>
+        le meilleur de notre terroir.
+      </p>
+      <div class="hero__actions">
+        <button class="hero__btn hero__btn--primary" (click)="clearFilters()">
+          Découvrir nos produits
+        </button>
+        <button class="hero__btn hero__btn--secondary" routerLink="/producers">
+          Nos producteurs
+        </button>
+      </div>
+    </div>
+    <div class="hero__illustration">
+      <img src="assets/images/hero-farmer.png" 
+           alt="Fermier et cliente avec des légumes frais" 
+           class="hero__illustration-img">
+    </div>
+  </section>
+
+  <!-- ── TOP PRODUITS ── -->
+  <section class="top-products">
+    <div class="top-products__header">
+      <div class="top-products__title-wrap">
+        <span class="top-products__badge">🏆</span>
+        <h2 class="top-products__title">Top produits</h2>
+        <span class="top-products__subtitle">Les plus populaires du moment</span>
+      </div>
+    </div>
+
+    <!-- Skeleton loading -->
+    <div class="top-products__skeleton" *ngIf="isTopLoading">
+      <div class="skeleton-card-top" *ngFor="let i of [1,2,3,4]">
+        <div class="skeleton-img-top"></div>
+        <div class="skeleton-body-top">
+          <div class="skeleton-line-top skeleton-line-top--short"></div>
+          <div class="skeleton-line-top"></div>
+          <div class="skeleton-line-top skeleton-line-top--medium"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Carousel -->
+    <div class="top-products__carousel" *ngIf="!isTopLoading && topProducts.length > 0">
+      <button class="carousel-nav-top carousel-nav-top--prev"
+              [disabled]="!canPrev"
+              (click)="prevSlide()"
+              aria-label="Précédent">‹</button>
+
+      <div class="carousel-track-top">
+        <article class="top-product-card"
+                 *ngFor="let product of visibleTopProducts"
+                 (click)="viewProduct(product.id)">
+          <div class="top-product-card__img-wrap">
+            <img *ngIf="product.imageUrl"
+                 [src]="product.imageUrl | imageUrl"
+                 [alt]="product.nom"
+                 class="top-product-card__img"
+                 loading="lazy"
+                 (error)="product.imageUrl = ''">
+            <div class="top-product-card__img-placeholder" *ngIf="!product.imageUrl">
+              {{ getCategoryEmoji(product.category || '') }}
+            </div>
+            <span class="top-product-card__badge" *ngIf="hasPromo(product)">
+              -{{ getDiscountPercent(product) }}%
+            </span>
+          </div>
+          <div class="top-product-card__body">
+            <p class="top-product-card__category" *ngIf="product.category">
+              {{ getCategoryEmoji(product.category) }} {{ product.category }}
+            </p>
+            <h3 class="top-product-card__name">{{ product.nom }}</h3>
+            <p class="top-product-card__seller" *ngIf="product.nomVendeur">
+              🏡 {{ product.nomVendeur }}
+            </p>
+            <div class="top-product-card__footer">
+              <div class="top-product-card__price">
+                <span class="top-product-card__price-current">
+                  {{ getEffectivePrice(product) | number:'1.2-2' }} DT
+                </span>
+                <span class="top-product-card__price-old" *ngIf="hasPromo(product)">
+                  {{ product.prix | number:'1.2-2' }} DT
+                </span>
+              </div>
+              <button class="top-product-card__add"
+                      (click)="addToCart(product, $event)"
+                      [disabled]="product.stock === 0"
+                      aria-label="Ajouter au panier">
+                {{ product.stock > 0 ? '🛒' : '✕' }}
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <button class="carousel-nav-top carousel-nav-top--next"
+              [disabled]="!canNext"
+              (click)="nextSlide()"
+              aria-label="Suivant">›</button>
+    </div>
+  </section>
+
+  <!-- ── PRODUIT DE LA SEMAINE ── -->
+  <div class="weekly-product">
+    <div class="weekly-product__header">
+      <div class="weekly-product__badge">
+        <span class="weekly-product__badge-icon">⭐</span>
+        Produit de la semaine
+      </div>
+      
+    </div>
+
+    <div class="weekly-product__body">
+      <!-- Image -->
+      <div class="weekly-product__img-wrap">
+        <img *ngIf="weeklyProduct?.imageUrl"
+             [src]="weeklyProduct!.imageUrl | imageUrl"
+             [alt]="weeklyProduct!.nom"
+             class="weekly-product__img"
+             (error)="weeklyProduct!.imageUrl = ''"/>
+        <div class="weekly-product__img-placeholder" *ngIf="!weeklyProduct?.imageUrl">
+          <span>{{ getCategoryEmoji(weeklyProduct?.category || '') }}</span>
+        </div>
+        <span class="weekly-product__discount" *ngIf="weeklyProduct && hasPromo(weeklyProduct)">
+          -{{ getDiscountPercent(weeklyProduct) }}%
+        </span>
+      </div>
+
+      <!-- Info -->
+      <div class="weekly-product__info">
+        <h3 class="weekly-product__name">{{ weeklyProduct?.nom || 'Oranges Navel' }}</h3>
+        <p class="weekly-product__desc">
+          {{ weeklyProduct?.description || 'Douces, juteuses et riches en vitamine C. Parfaites pour votre santé et votre bien-être !' }}
+        </p>
+        <div class="weekly-product__price">
+          <span class="weekly-product__price-current">
+            {{ weeklyProduct ? (getEffectivePrice(weeklyProduct) | number:'1.3-3') : '3,000' }} TND
+          </span>
+          <span class="weekly-product__price-old" *ngIf="weeklyProduct && hasPromo(weeklyProduct)">
+            {{ weeklyProduct.prix | number:'1.3-3' }} TND
+          </span>
+        </div>
+      </div>
+
+      <!-- Countdown -->
+      <div class="weekly-product__countdown-wrap">
+        <p class="weekly-product__countdown-label">Offre valable encore :</p>
+        <div class="weekly-product__countdown">
+          <div class="countdown-unit">
+            <span class="countdown-unit__value">{{ countdown.days | number:'2.0-0' }}</span>
+            <span class="countdown-unit__label">Jours</span>
+          </div>
+          <div class="countdown-unit">
+            <span class="countdown-unit__value">{{ countdown.hours | number:'2.0-0' }}</span>
+            <span class="countdown-unit__label">Heures</span>
+          </div>
+          <div class="countdown-unit">
+            <span class="countdown-unit__value">{{ countdown.minutes | number:'2.0-0' }}</span>
+            <span class="countdown-unit__label">Minutes</span>
+          </div>
+          <div class="countdown-unit">
+            <span class="countdown-unit__value">{{ countdown.seconds | number:'2.0-0' }}</span>
+            <span class="countdown-unit__label">Secondes</span>
+          </div>
+        </div>
+        <button class="weekly-product__btn"
+                (click)="weeklyProduct ? viewProduct(weeklyProduct.id) : null">
+          Découvrir
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CATEGORY PILLS ── -->
+  <section class="categories-section">
+    <div class="categories-section__header">
+      <h2 class="section-title">
+        Nos Catégories
+      </h2>
+    </div>
+    <div class="category-pills">
+      <button class="category-pill"
+              [class.category-pill--active]="!categoryControl.value"
+              (click)="categoryControl.setValue('')">
+        <span class="category-pill__emoji">🌾</span>
+        Tout voir
+      </button>
+      <button class="category-pill"
+              *ngFor="let cat of categories"
+              [class.category-pill--active]="categoryControl.value === cat.id"
+              (click)="categoryControl.setValue(cat.id)">
+        <span class="category-pill__emoji">{{ getCategoryEmoji(cat.nom) }}</span>
+        {{ cat.nom }}
+      </button>
+    </div>
+  </section>
+
+  <!-- ── FILTRES AVANCÉS ── -->
+  <section class="filters-bar">
+    <div class="filters-bar__row">
+
+      <!-- Barre de recherche -->
+      <mat-form-field appearance="outline" class="filters-bar__search">
+        <mat-label>Rechercher un produit…</mat-label>
+        <input matInput [formControl]="searchControl" placeholder="Tomates, miel, bio…">
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <!-- Prix min -->
+      <mat-form-field appearance="outline" class="filters-bar__price">
+        <mat-label>Prix min (DT)</mat-label>
+        <input matInput type="number" [formControl]="prixMinControl" min="0" placeholder="0">
+      </mat-form-field>
+
+      <!-- Prix max -->
+      <mat-form-field appearance="outline" class="filters-bar__price">
+        <mat-label>Prix max (DT)</mat-label>
+        <input matInput type="number" [formControl]="prixMaxControl" min="0" placeholder="999">
+      </mat-form-field>
+
+      <!-- Tri -->
+      <mat-form-field appearance="outline" class="filters-bar__sort">
+        <mat-label>Trier par</mat-label>
+        <mat-select [formControl]="sortByControl">
+          <mat-option value="dateCreation">Date d'ajout</mat-option>
+          <mat-option value="prix">Prix</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Direction du tri -->
+      <mat-form-field appearance="outline" class="filters-bar__sort-dir">
+        <mat-label>Ordre</mat-label>
+        <mat-select [formControl]="sortDirControl">
+          <mat-option value="desc">Décroissant</mat-option>
+          <mat-option value="asc">Croissant</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Toggle promo -->
+      <div class="filters-bar__promo">
+        <mat-slide-toggle [formControl]="promoControl" color="primary">
+          Promos uniquement
+        </mat-slide-toggle>
+      </div>
+
+      <!-- Réinitialiser -->
+      <button mat-stroked-button class="filters-bar__reset" (click)="clearFilters()">
+        <mat-icon>filter_alt_off</mat-icon>
+        Réinitialiser
+      </button>
+
+    </div>
+
+    <!-- Résumé des résultats -->
+    <div class="filters-bar__summary" *ngIf="!isLoading">
+      <span>{{ totalElements }} produit{{ totalElements > 1 ? 's' : '' }} trouvé{{ totalElements > 1 ? 's' : '' }}</span>
+    </div>
+  </section>
+
+  <!-- ── LOADING ── -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="skeleton-grid">
+      <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6,7,8]">
+        <div class="skeleton-img"></div>
+        <div class="skeleton-body">
+          <div class="skeleton-line skeleton-line--short"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line skeleton-line--medium"></div>
+          <div class="skeleton-footer">
+            <div class="skeleton-price"></div>
+            <div class="skeleton-btn"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── EMPTY STATE ── -->
+  <div class="empty-state-custom" *ngIf="!isLoading && products.length === 0">
+    <div class="empty-state-custom__illustration">
+      <span class="empty-state-custom__emoji">🌱</span>
+    </div>
+    <h3>Aucun produit trouvé</h3>
+    <p>Essayez une autre recherche ou explorez toutes nos catégories</p>
+    <button class="btn-primary" (click)="clearFilters()">
+      🔄 Voir tous les produits
+    </button>
+  </div>
+
+  <!-- ── PRODUCTS GRID ── -->
+  <section class="products-section" *ngIf="!isLoading && products.length > 0">
+    <div class="products-grid">
+      <article class="product-card"
+               *ngFor="let product of products"
+               (click)="viewProduct(product.id)"
+               [class.product-card--out-of-stock]="product.stock === 0">
+
+        <!-- Image -->
+        <div class="product-card__image-wrap">
+          <img *ngIf="product.imageUrl"
+               [src]="product.imageUrl | imageUrl"
+               [alt]="product.nom"
+               class="product-card__image"
+               loading="lazy"
+               (error)="product.imageUrl = ''" />
+          <div class="product-card__image-placeholder" *ngIf="!product.imageUrl">
+            <span class="product-card__placeholder-emoji">{{ getCategoryEmoji(product.category || '') }}</span>
+          </div>
+
+          <!-- Wishlist button -->
+          <button class="product-card__wishlist" (click)="$event.stopPropagation()" aria-label="Favoris">
+            🤍
+          </button>
+
+          <!-- Badges -->
+          <div class="product-card__badges">
+            <span class="badge badge--promo" *ngIf="hasPromo(product)">
+              -{{ getDiscountPercent(product) }}%
+            </span>
+            <span class="badge badge--new" *ngIf="isNew(product)">
+              Nouveau
+            </span>
+            <span class="badge badge--low" *ngIf="product.stock > 0 && product.stock < 10">
+              Dernières unités
+            </span>
+            <span class="badge badge--out" *ngIf="product.stock === 0">
+              Épuisé
+            </span>
+          </div>
+        </div>
+
+        <!-- Content -->
+        <div class="product-card__body">
+          <div class="product-card__meta">
+            <span class="product-card__category" *ngIf="product.category">
+              {{ getCategoryEmoji(product.category) }} {{ product.category }}
+            </span>
+            <div class="product-card__rating" *ngIf="product.noteMoyenne > 0">
+              <span class="product-card__stars">{{ getStars(product.noteMoyenne) }}</span>
+              <span class="product-card__rating-value">{{ product.noteMoyenne | number:'1.1-1' }}</span>
+              <span class="product-card__rating-count">({{ product.nombreAvis }})</span>
+            </div>
+          </div>
+
+          <h3 class="product-card__title">{{ product.nom }}</h3>
+
+          <div class="product-card__seller" *ngIf="product.nomVendeur">
+            <span class="product-card__seller-icon">🏡</span>
+            <span>{{ product.nomVendeur }}</span>
+          </div>
+
+          <div class="product-card__footer">
+            <div class="product-card__price-block">
+              <span class="product-card__price-current">
+                {{ getEffectivePrice(product) | number:'1.2-2' }} DT
+              </span>
+              <span class="product-card__price-unit" *ngIf="product.unite">
+                / {{ product.unite }}
+              </span>
+              <span class="product-card__price-original" *ngIf="hasPromo(product)">
+                {{ product.prix | number:'1.2-2' }} DT
+              </span>
+            </div>
+
+            <button class="product-card__add-btn"
+                    (click)="addToCart(product, $event)"
+                    [disabled]="product.stock === 0"
+                    [class.product-card__add-btn--disabled]="product.stock === 0"
+                    aria-label="Ajouter au panier">
+              <span *ngIf="product.stock > 0">🛒</span>
+              <span *ngIf="product.stock === 0">✕</span>
+            </button>
+          </div>
+        </div>
+
+      </article>
+    </div>
+  </section>
+
+  <!-- ── PAGINATION ── -->
+  <div class="pagination-wrap" *ngIf="!isLoading && totalPages > 1">
+    <button class="page-btn page-btn--nav"
+            [disabled]="page === 0"
+            (click)="goToPage(page - 1)">
+      ← Précédent
+    </button>
+
+    <div class="page-numbers">
+      <button class="page-btn"
+              *ngFor="let p of getVisiblePages()"
+              [class.page-btn--active]="p === page"
+              [class.page-btn--ellipsis]="p === -1"
+              [disabled]="p === -1"
+              (click)="p !== -1 && goToPage(p)">
+        {{ p === -1 ? '…' : p + 1 }}
+      </button>
+    </div>
+
+    <button class="page-btn page-btn--nav"
+            [disabled]="page === totalPages - 1"
+            (click)="goToPage(page + 1)">
+      Suivant →
+    </button>
+  </div>
+
+</div>

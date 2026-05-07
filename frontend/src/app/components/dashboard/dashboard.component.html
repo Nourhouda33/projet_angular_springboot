@@ -1,0 +1,375 @@
+<!-- =====================================================
+     FermeDirecte — Dashboard (Home Page)
+     Reproduit fidèlement la maquette fournie
+     ===================================================== -->
+
+<!-- ── LOADING ── -->
+<div class="fd-loading" *ngIf="isLoading">
+  <div class="fd-loading__spinner"></div>
+  <p>Chargement...</p>
+</div>
+
+<!-- =====================================================
+     VUE CLIENT / VISITEUR — Page d'accueil marketplace
+     ===================================================== -->
+<div class="fd-home" *ngIf="!isLoading && (authService.isCustomer() || !authService.isLoggedIn())">
+
+  <!-- ── HERO BANNER ── -->
+  <section class="hero-banner hero-banner--green">
+    <div class="hero-banner__badge">
+      <span class="hero-banner__badge-dot"></span>
+      100% Naturel & Local
+    </div>
+    <div class="hero-banner__content">
+      <h1 class="hero-banner__title">
+        Produits frais<br>
+        <span class="hero-banner__title-light">directement de la ferme</span>
+      </h1>
+      <p class="hero-banner__subtitle">
+        Des producteurs tunisiens sélectionnés livrent leurs récoltes<br>
+        fraîches jusqu'à votre porte.
+      </p>
+      <div class="hero-banner__stats">
+        <div class="hero-banner__stat">
+          <div class="hero-banner__stat-value">500+</div>
+          <div class="hero-banner__stat-label">Produits frais</div>
+        </div>
+        <div class="hero-banner__stat">
+          <div class="hero-banner__stat-value">120+</div>
+          <div class="hero-banner__stat-label">Producteurs locaux</div>
+        </div>
+        <div class="hero-banner__stat">
+          <div class="hero-banner__stat-value">24h</div>
+          <div class="hero-banner__stat-label">Livraison rapide</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-banner__illustration">
+      <div class="hero-banner__circle">
+        <div class="hero-banner__veggies">
+          <span class="veggie veggie--1">🥕</span>
+          <span class="veggie veggie--2">🍅</span>
+          <span class="veggie veggie--3">🥦</span>
+          <span class="veggie veggie--4">🍋</span>
+          <span class="veggie veggie--5">🧅</span>
+          <span class="veggie veggie--6">🫑</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── STATS CARDS ── -->
+  <section class="stats-row">
+    <div class="stat-card">
+      <div class="stat-card__icon stat-card__icon--green">
+        <span>🛍️</span>
+      </div>
+      <div class="stat-card__body">
+        <div class="stat-card__value">{{ stats.produits }}</div>
+        <div class="stat-card__label">Produits disponibles</div>
+        <div class="stat-card__sub">Frais et de qualité</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__icon stat-card__icon--orange">
+        <span>👨‍🌾</span>
+      </div>
+      <div class="stat-card__body">
+        <div class="stat-card__value">{{ stats.producteurs }}</div>
+        <div class="stat-card__label">Producteurs partenaires</div>
+        <div class="stat-card__sub">Agriculteurs locaux</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__icon stat-card__icon--blue">
+        <span>🚚</span>
+      </div>
+      <div class="stat-card__body">
+        <div class="stat-card__value">{{ stats.livraisons }}</div>
+        <div class="stat-card__label">Commandes livrées</div>
+        <div class="stat-card__sub">Livraison rapide</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__icon stat-card__icon--red">
+        <span>❤️</span>
+      </div>
+      <div class="stat-card__body">
+        <div class="stat-card__value">{{ stats.clients }}</div>
+        <div class="stat-card__label">Clients satisfaits</div>
+        <div class="stat-card__sub">Rejoignez-nous !</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CATÉGORIES POPULAIRES ── -->
+  <section class="home-section">
+    <div class="home-section__header">
+      <h2 class="home-section__title">Catégories populaires</h2>
+      <a class="home-section__link" routerLink="/products">
+        Voir toutes les catégories →
+      </a>
+    </div>
+    <div class="categories-grid">
+      <a class="cat-card" *ngFor="let cat of popularCategories"
+         routerLink="/products" [queryParams]="{categoryId: cat.id}">
+        <div class="cat-card__icon">{{ cat.emoji }}</div>
+        <div class="cat-card__name">{{ cat.nom }}</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ── NOS PRODUITS FRAIS ── -->
+  <section class="home-section">
+    <div class="home-section__header">
+      <h2 class="home-section__title">Nos produits frais</h2>
+      <a class="home-section__link" routerLink="/products">
+        Voir tout le catalogue →
+      </a>
+    </div>
+
+    <!-- Loading produits -->
+    <div class="products-loading" *ngIf="productsLoading">
+      <div class="skeleton-product" *ngFor="let i of [1,2,3,4,5,6]"></div>
+    </div>
+
+    <!-- Grille produits -->
+    <div class="fresh-products-grid" *ngIf="!productsLoading">
+      <a class="fresh-card" *ngFor="let p of featuredProducts"
+         routerLink="/products/{{p.id}}">
+        <div class="fresh-card__img-wrap">
+          <img *ngIf="p.imageUrl" [src]="p.imageUrl | imageUrl" [alt]="p.nom" loading="lazy" (error)="p.imageUrl = ''"/>
+          <div class="fresh-card__img-placeholder" *ngIf="!p.imageUrl">
+            <span>{{ getCategoryEmoji(p.category || '') }}</span>
+          </div>
+        </div>
+        <div class="fresh-card__body">
+          <div class="fresh-card__name">{{ p.nom }}</div>
+          <div class="fresh-card__desc">{{ p.description || getCategoryDesc(p.category || '') }}</div>
+          <div class="fresh-card__price">
+            à partir de
+            <strong>{{ getEffectivePrice(p) | number:'1.3-3' }} TND</strong>
+          </div>
+        </div>
+      </a>
+
+      <!-- Empty state -->
+      <div class="fresh-empty" *ngIf="featuredProducts.length === 0">
+        <span>🌱</span>
+        <p>Aucun produit disponible pour le moment</p>
+        <a routerLink="/products" class="hero-btn hero-btn--primary">Voir le catalogue</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- =====================================================
+     VUE ADMIN — Dashboard analytique
+     ===================================================== -->
+<div class="fd-admin-dash" *ngIf="!isLoading && authService.isAdmin() && adminData">
+
+  <div class="dash-header">
+    <div>
+      <h1 class="dash-header__title">
+        <span>📊</span> Tableau de Bord Admin
+      </h1>
+      <p class="dash-header__sub">Aperçu des performances de la plateforme</p>
+    </div>
+    <div class="dash-header__actions">
+      <a class="dash-btn" routerLink="/orders">Commandes</a>
+      <a class="dash-btn" routerLink="/users">Utilisateurs</a>
+      <a class="dash-btn dash-btn--primary" routerLink="/manage-categories">Catégories</a>
+    </div>
+  </div>
+
+  <!-- KPI -->
+  <div class="kpi-grid">
+    <div class="kpi-card kpi-card--green">
+      <div class="kpi-card__icon">💰</div>
+      <div class="kpi-card__body">
+        <div class="kpi-card__value">{{ adminData.chiffreAffairesGlobal | number:'1.2-2' }} DT</div>
+        <div class="kpi-card__label">Chiffre d'Affaires</div>
+        <div class="kpi-card__trend trend-up" *ngIf="adminData.croissanceCA">
+          ↑ +{{ adminData.croissanceCA }}% ce mois
+        </div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-card--blue">
+      <div class="kpi-card__icon">📦</div>
+      <div class="kpi-card__body">
+        <div class="kpi-card__value">{{ adminData.totalCommandes }}</div>
+        <div class="kpi-card__label">Commandes totales</div>
+        <div class="kpi-card__trend trend-up" *ngIf="adminData.croissanceCommandes">
+          ↑ +{{ adminData.croissanceCommandes }}% ce mois
+        </div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-card--purple">
+      <div class="kpi-card__icon">👥</div>
+      <div class="kpi-card__body">
+        <div class="kpi-card__value">{{ adminData.totalUtilisateurs }}</div>
+        <div class="kpi-card__label">Utilisateurs</div>
+        <div class="kpi-card__trend trend-up" *ngIf="adminData.croissanceUtilisateurs">
+          ↑ +{{ adminData.croissanceUtilisateurs }}% ce mois
+        </div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-card--orange">
+      <div class="kpi-card__icon">🛒</div>
+      <div class="kpi-card__body">
+        <div class="kpi-card__value">{{ adminData.totalProduits }}</div>
+        <div class="kpi-card__label">Produits actifs</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="charts-row">
+    <div class="chart-card chart-card--wide">
+      <div class="chart-card__header">
+        <span class="chart-card__title">📈 Évolution du Chiffre d'Affaires</span>
+        <span class="chart-card__sub">Revenus mensuels</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas baseChart [data]="adminRevenueChartData"
+                [options]="adminRevenueChartOptions" [type]="'line'"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card__header">
+        <span class="chart-card__title">🍩 Répartition Commandes</span>
+        <span class="chart-card__sub">Par statut</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas baseChart [data]="adminOrdersChartData"
+                [options]="adminOrdersChartOptions" [type]="'pie'"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-card__header">
+        <span class="chart-card__title">👤 Utilisateurs par Rôle</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas baseChart [data]="adminUsersChartData"
+                [options]="adminUsersChartOptions" [type]="'doughnut'"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card__header">
+        <span class="chart-card__title">🏆 Top Produits</span>
+      </div>
+      <div class="top-list" *ngIf="adminData.topProduits?.length">
+        <div class="top-item" *ngFor="let p of adminData.topProduits!.slice(0,5); let i = index">
+          <span class="top-item__rank">{{ i + 1 }}</span>
+          <div class="top-item__info">
+            <strong>{{ p.nomProduit }}</strong>
+            <span>{{ p.quantiteVendue }} unités</span>
+          </div>
+          <span class="top-item__trend">↑</span>
+        </div>
+      </div>
+      <div class="no-data" *ngIf="!adminData.topProduits?.length">
+        <span>📭</span><p>Aucune vente</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- =====================================================
+     VUE VENDEUR — Dashboard vendeur
+     ===================================================== -->
+<div class="fd-admin-dash" *ngIf="!isLoading && authService.isSeller() && sellerData">
+
+  <div class="dash-header">
+    <div>
+      <h1 class="dash-header__title">
+        <span>🏪</span> Mon Tableau de Bord
+      </h1>
+      <p class="dash-header__sub">Aperçu de vos performances</p>
+    </div>
+    <div class="dash-header__actions">
+      <a class="dash-btn" routerLink="/orders">Commandes</a>
+      <a class="dash-btn dash-btn--primary" routerLink="/manage-products">+ Ajouter produit</a>
+    </div>
+  </div>
+
+  <!-- KPI -->
+  <div class="kpi-grid">
+    <div class="kpi-card kpi-card--green">
+      <div class="kpi-card__icon">💰</div>
+      <div class="kpi-card__body">
+        <div class="kpi-card__value">{{ sellerData.revenuTotal | number:'1.2-2' }} DT</div>
+        <div class="kpi-card__label">Revenus totaux</div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-card--blue">
+      <div class="kpi-card__icon">📦</div>
+      <div class="kpi-card__body">
+        <div class="kpi-card__value">{{ sellerData.commandesEnAttente }}</div>
+        <div class="kpi-card__label">Commandes en attente</div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-card--purple">
+      <div class="kpi-card__icon">🛒</div>
+      <div class="kpi-card__body">
+        <div class="kpi-card__value">{{ sellerData.totalProduits }}</div>
+        <div class="kpi-card__label">Mes produits</div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-card--orange">
+      <div class="kpi-card__icon">⚠️</div>
+      <div class="kpi-card__body">
+        <div class="kpi-card__value">{{ sellerData.produitsStockFaible }}</div>
+        <div class="kpi-card__label">Stock faible</div>
+        <div class="kpi-card__trend trend-warn" *ngIf="sellerData.produitsStockFaible > 0">
+          Action requise
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="charts-row">
+    <div class="chart-card chart-card--wide">
+      <div class="chart-card__header">
+        <span class="chart-card__title">📈 Évolution des Revenus</span>
+        <span class="chart-card__sub">7 derniers jours</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas baseChart [data]="sellerRevenueChartData"
+                [options]="sellerRevenueChartOptions" [type]="'line'"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card__header">
+        <span class="chart-card__title">🍩 Répartition Commandes</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas baseChart [data]="sellerOrdersChartData"
+                [options]="sellerOrdersChartOptions" [type]="'pie'"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alertes -->
+  <div class="alert-banner alert-banner--warn"
+       *ngIf="sellerData.produitsStockFaible > 0 || sellerData.commandesEnAttente > 0">
+    <span class="alert-banner__icon">🚨</span>
+    <div class="alert-banner__body">
+      <strong>Alertes</strong>
+      <span *ngIf="sellerData.produitsStockFaible > 0">
+        {{ sellerData.produitsStockFaible }} produit(s) en stock faible.
+      </span>
+      <span *ngIf="sellerData.commandesEnAttente > 0">
+        {{ sellerData.commandesEnAttente }} commande(s) en attente.
+      </span>
+    </div>
+    <a class="alert-banner__link" routerLink="/orders">Gérer →</a>
+  </div>
+
+</div>

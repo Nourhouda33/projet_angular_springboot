@@ -1,0 +1,78 @@
+<!-- ── Bouton cloche ── -->
+<div class="notif-wrapper">
+  <button class="notif-bell" (click)="toggleDropdown()" aria-label="Notifications">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"
+            stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M13.73 21a2 2 0 0 1-3.46 0"
+            stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <!-- Badge rouge si non-lues -->
+    <span class="notif-bell__badge" *ngIf="count > 0">
+      {{ count > 9 ? '9+' : count }}
+    </span>
+  </button>
+
+  <!-- ── Dropdown ── -->
+  <div class="notif-dropdown" *ngIf="isOpen">
+
+    <!-- Header -->
+    <div class="notif-dropdown__header">
+      <span class="notif-dropdown__title">
+        Notifications
+        <span class="notif-dropdown__count" *ngIf="count > 0">{{ count }}</span>
+      </span>
+      <button class="notif-dropdown__mark-all"
+              *ngIf="count > 0"
+              (click)="marquerToutesLues()">
+        Tout marquer lu
+      </button>
+    </div>
+
+    <!-- Liste -->
+    <div class="notif-dropdown__list">
+
+      <!-- Vide -->
+      <div class="notif-empty" *ngIf="notifications.length === 0">
+        <span class="notif-empty__icon">🔔</span>
+        <p>Aucune notification</p>
+      </div>
+
+      <!-- Items -->
+      <div class="notif-item"
+           *ngFor="let n of recentes"
+           [class.notif-item--unread]="!n.lue"
+           (click)="onNotifClick(n)">
+
+        <!-- Icône type -->
+        <div class="notif-item__icon">
+          <span>{{ getIcon(n.type) }}</span>
+          <span class="notif-item__dot" *ngIf="!n.lue"></span>
+        </div>
+
+        <!-- Contenu -->
+        <div class="notif-item__body">
+          <div class="notif-item__titre">{{ n.titre }}</div>
+          <div class="notif-item__message">{{ n.message }}</div>
+          <div class="notif-item__time">{{ getTimeAgo(n.dateCreation) }}</div>
+        </div>
+
+        <!-- Supprimer -->
+        <button class="notif-item__delete"
+                (click)="supprimer($event, n.id)"
+                aria-label="Supprimer">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="notif-dropdown__footer" *ngIf="notifications.length > 0">
+      <a routerLink="/notifications" (click)="isOpen = false">
+        Voir toutes les notifications →
+      </a>
+    </div>
+
+  </div>
+</div>

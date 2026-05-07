@@ -1,0 +1,233 @@
+<div class="contact-page">
+
+  <!-- ── HEADER ── -->
+  <div class="contact-header">
+    <div class="contact-header__icon">📞</div>
+    <div>
+      <h1 class="contact-header__title">Contactez-nous</h1>
+      <p class="contact-header__sub">Notre équipe est disponible pour vous aider</p>
+    </div>
+  </div>
+
+  <div class="contact-grid">
+
+    <!-- ── COLONNE GAUCHE : Infos SAV ── -->
+    <div class="contact-info">
+
+      <!-- Service après-vente -->
+      <div class="info-card info-card--primary">
+        <div class="info-card__header">
+          <span class="info-card__emoji">🎧</span>
+          <div>
+            <h2 class="info-card__title">Service Après-Vente</h2>
+            <p class="info-card__sub">Assistance client FermeDirecte</p>
+          </div>
+        </div>
+
+        <div class="info-card__items">
+          <!-- Téléphone principal -->
+          <div class="info-item">
+            <div class="info-item__icon">📞</div>
+            <div class="info-item__body">
+              <span class="info-item__label">Téléphone SAV</span>
+              <a href="tel:+21671000000" class="info-item__value info-item__value--big">
+                +216 71 000 000
+              </a>
+              <span class="info-item__note">Appel gratuit depuis la Tunisie</span>
+            </div>
+          </div>
+
+          <!-- WhatsApp -->
+          <div class="info-item">
+            <div class="info-item__icon">💬</div>
+            <div class="info-item__body">
+              <span class="info-item__label">WhatsApp</span>
+              <a href="https://wa.me/21620000000" target="_blank" class="info-item__value info-item__value--green">
+                +216 20 000 000
+              </a>
+              <span class="info-item__note">Réponse rapide en moins d'1h</span>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="info-item">
+            <div class="info-item__icon">✉️</div>
+            <div class="info-item__body">
+              <span class="info-item__label">Email SAV</span>
+              <a href="mailto:sav@fermedirecte.tn" class="info-item__value">
+                sav@fermedirecte.tn
+              </a>
+              <span class="info-item__note">Réponse sous 24h ouvrables</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Horaires -->
+      <div class="info-card">
+        <div class="info-card__header">
+          <span class="info-card__emoji">🕐</span>
+          <div>
+            <h2 class="info-card__title">Horaires d'ouverture</h2>
+          </div>
+        </div>
+        <div class="horaires">
+          <div class="horaire-row">
+            <span class="horaire-day">Lundi – Vendredi</span>
+            <span class="horaire-time">08h00 – 18h00</span>
+          </div>
+          <div class="horaire-row">
+            <span class="horaire-day">Samedi</span>
+            <span class="horaire-time">09h00 – 14h00</span>
+          </div>
+          <div class="horaire-row horaire-row--closed">
+            <span class="horaire-day">Dimanche</span>
+            <span class="horaire-time horaire-time--closed">Fermé</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Adresse -->
+      <div class="info-card">
+        <div class="info-card__header">
+          <span class="info-card__emoji">📍</span>
+          <div>
+            <h2 class="info-card__title">Notre adresse</h2>
+          </div>
+        </div>
+        <p class="address-text">
+          FermeDirecte SARL<br>
+          Avenue Habib Bourguiba, Immeuble Agri<br>
+          1001 Tunis, Tunisie
+        </p>
+      </div>
+
+      <!-- Garanties SAV -->
+      <div class="sav-badges">
+        <div class="sav-badge">
+          <span>✅</span>
+          <span>Satisfait ou remboursé</span>
+        </div>
+        <div class="sav-badge">
+          <span>🚚</span>
+          <span>Retour gratuit sous 7 jours</span>
+        </div>
+        <div class="sav-badge">
+          <span>⚡</span>
+          <span>Réponse en moins de 24h</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── COLONNE DROITE : Formulaire ── -->
+    <div class="contact-form-wrap">
+      <div class="form-card">
+        <h2 class="form-card__title">Envoyer un message</h2>
+        <p class="form-card__sub">Décrivez votre problème, nous vous répondrons rapidement.</p>
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="contact-form">
+
+          <!-- Nom -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Votre nom complet</mat-label>
+            <input matInput formControlName="nom" placeholder="Mohamed Ben Ali">
+            <mat-icon matPrefix>person_outline</mat-icon>
+            <mat-error *ngIf="form.get('nom')?.hasError('required')">
+              Le nom est obligatoire
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Email -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Adresse email</mat-label>
+            <input matInput formControlName="email" type="email" placeholder="exemple@email.com">
+            <mat-icon matPrefix>mail_outline</mat-icon>
+            <mat-error *ngIf="form.get('email')?.hasError('required')">
+              L'email est obligatoire
+            </mat-error>
+            <mat-error *ngIf="form.get('email')?.hasError('email')">
+              Email invalide
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Sujet -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Sujet</mat-label>
+            <mat-select formControlName="sujet">
+              <mat-option *ngFor="let s of sujets" [value]="s">{{ s }}</mat-option>
+            </mat-select>
+            <mat-icon matPrefix>help_outline</mat-icon>
+            <mat-error *ngIf="form.get('sujet')?.hasError('required')">
+              Veuillez choisir un sujet
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Message -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Votre message</mat-label>
+            <textarea matInput formControlName="message"
+                      rows="5"
+                      placeholder="Décrivez votre problème en détail..."></textarea>
+            <mat-error *ngIf="form.get('message')?.hasError('required')">
+              Le message est obligatoire
+            </mat-error>
+            <mat-error *ngIf="form.get('message')?.hasError('minlength')">
+              Au moins 10 caractères
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Submit -->
+          <button mat-raised-button
+                  color="primary"
+                  type="submit"
+                  class="submit-btn"
+                  [disabled]="form.invalid || isSending">
+            <mat-spinner *ngIf="isSending" diameter="18" class="btn-spinner"></mat-spinner>
+            <mat-icon *ngIf="!isSending">send</mat-icon>
+            <span>{{ isSending ? 'Envoi en cours...' : 'Envoyer le message' }}</span>
+          </button>
+
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── FAQ RAPIDE ── -->
+  <div class="faq-section">
+    <h2 class="faq-title">Questions fréquentes</h2>
+    <div class="faq-grid">
+
+      <div class="faq-item">
+        <div class="faq-item__q">📦 Comment suivre ma commande ?</div>
+        <div class="faq-item__a">
+          Connectez-vous à votre compte et allez dans "Mes commandes" pour voir le statut en temps réel.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-item__q">🔄 Comment retourner un produit ?</div>
+        <div class="faq-item__a">
+          Contactez notre SAV dans les 7 jours suivant la réception. Le retour est gratuit pour les produits non conformes.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-item__q">💳 Quand serai-je remboursé ?</div>
+        <div class="faq-item__a">
+          Le remboursement est effectué sous 3 à 5 jours ouvrables après réception du retour.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-item__q">🚚 Quel est le délai de livraison ?</div>
+        <div class="faq-item__a">
+          Livraison sous 24h à 48h pour Tunis et les grandes villes. 2 à 3 jours pour les autres régions.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>

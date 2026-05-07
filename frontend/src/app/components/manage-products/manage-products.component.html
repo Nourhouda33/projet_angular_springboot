@@ -1,0 +1,324 @@
+<!-- src/app/components/manage-products/manage-products.component.html -->
+
+<div class="manage-page">
+
+  <div class="page-header">
+    <div>
+      <h2>
+        <mat-icon>inventory_2</mat-icon>
+        {{ isAdmin ? 'Tous les Produits' : 'Mes Produits' }}
+      </h2>
+      <p>{{ isAdmin ? 'Gérez tous les produits de la plateforme' : 'Gérez votre catalogue de produits' }}</p>
+    </div>
+    <button mat-raised-button color="primary" (click)="openCreateDialog()" *ngIf="!isAdmin">
+      <mat-icon>add</mat-icon>
+      Nouveau produit
+    </button>
+  </div>
+
+  <!-- Filter bar (supprimé — déplacé dans table-card) -->
+
+  <!-- Loading -->
+  <div class="loading-container" *ngIf="isLoading">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Chargement des produits...</p>
+  </div>
+
+  <!-- Table -->
+  <mat-card class="table-card" *ngIf="!isLoading">
+
+    <!-- ── Barre de recherche + filtres (comme users) ── -->
+    <div class="filters-bar">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Rechercher</mat-label>
+        <input matInput [(ngModel)]="searchText" (input)="applyFilters()"
+               placeholder="Nom, catégorie, vendeur...">
+        <mat-icon matPrefix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Statut</mat-label>
+        <mat-select [(ngModel)]="statusFilter" (selectionChange)="applyFilters()">
+          <mat-option value="ALL">Tous</mat-option>
+          <mat-option value="ACTIVE">Actifs</mat-option>
+          <mat-option value="INACTIVE">Inactifs</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Stock</mat-label>
+        <mat-select [(ngModel)]="stockFilter" (selectionChange)="applyFilters()">
+          <mat-option value="ALL">Tous</mat-option>
+          <mat-option value="OK">En stock</mat-option>
+          <mat-option value="LOW">Stock faible</mat-option>
+          <mat-option value="OUT">Épuisé</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="table-wrap">
+      <table mat-table [dataSource]="dataSource" matSort class="products-table">
+
+        <!-- Image + Name column -->
+        <ng-container matColumnDef="nom">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Produit</th>
+          <td mat-cell *matCellDef="let product">
+            <div class="product-cell">
+              <div class="product-thumb" *ngIf="product.imageUrl">
+                <img [src]="product.imageUrl | imageUrl" [alt]="product.nom">
+              </div>
+              <div class="product-thumb placeholder" *ngIf="!product.imageUrl">
+                <mat-icon>grass</mat-icon>
+              </div>
+              <div class="product-info">
+                <strong>{{ product.nom }}</strong>
+                <span class="product-category">{{ product.category }}</span>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Vendor column (admin only) -->
+        <ng-container matColumnDef="vendeur">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Vendeur</th>
+          <td mat-cell *matCellDef="let product">
+            <div class="vendor-cell">
+              <mat-icon>storefront</mat-icon>
+              <span>{{ product.nomVendeur }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Price column -->
+        <ng-container matColumnDef="prix">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Prix</th>
+          <td mat-cell *matCellDef="let product">
+            <div class="price-cell">
+              <span class="price">{{ product.prix | number:'1.2-2' }} DT</span>
+              <span class="promo-price" *ngIf="product.prixPromo">
+                {{ product.prixPromo | number:'1.2-2' }} DT
+              </span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Stock column -->
+        <ng-container matColumnDef="stock">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Stock</th>
+          <td mat-cell *matCellDef="let product">
+            <span class="stock-badge"
+                  [class.stock-ok]="product.stock >= 10"
+                  [class.stock-low]="product.stock > 0 && product.stock < 10"
+                  [class.stock-out]="product.stock === 0">
+              {{ product.stock }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Status column -->
+        <ng-container matColumnDef="actif">
+          <th mat-header-cell *matHeaderCellDef>Statut</th>
+          <td mat-cell *matCellDef="let product">
+            <span class="status-badge" [class.status-active]="product.actif"
+                  [class.status-inactive]="!product.actif">
+              {{ product.actif ? 'Actif' : 'Inactif' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Rating column -->
+        <ng-container matColumnDef="note">
+          <th mat-header-cell *matHeaderCellDef>Note</th>
+          <td mat-cell *matCellDef="let product">
+            <div class="rating-cell" *ngIf="product.noteMoyenne > 0">
+              <mat-icon class="star">star</mat-icon>
+              <span>{{ product.noteMoyenne | number:'1.1-1' }}</span>
+            </div>
+            <span class="no-rating" *ngIf="!product.noteMoyenne">—</span>
+          </td>
+        </ng-container>
+
+        <!-- Actions column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let product">
+            <div class="action-buttons">
+              <button mat-icon-button color="primary" (click)="openEditDialog(product)"
+                      matTooltip="Modifier" *ngIf="!isAdmin">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button [color]="product.actif ? 'warn' : 'accent'" 
+                      (click)="toggleProduct(product)"
+                      [matTooltip]="product.actif ? 'Désactiver' : 'Activer'">
+                <mat-icon>{{ product.actif ? 'block' : 'check_circle' }}</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" (click)="confirmDelete(product)"
+                      matTooltip="Supprimer" *ngIf="!isAdmin">
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+            class="table-row"></tr>
+
+        <!-- No data row -->
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
+            <div class="empty-state">
+              <div class="empty-icon"><mat-icon>inventory_2</mat-icon></div>
+              <h3>Aucun produit</h3>
+              <p>Commencez par créer votre premier produit</p>
+              <button mat-raised-button color="primary" (click)="openCreateDialog()">
+                <mat-icon>add</mat-icon>
+                Créer un produit
+              </button>
+            </div>
+          </td>
+        </tr>
+
+      </table>
+    </div>
+
+    <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons></mat-paginator>
+  </mat-card>
+
+</div>
+
+<!-- ===== CREATE/EDIT FORM ===== -->
+<div class="product-form-overlay" *ngIf="showForm" (click)="cancelForm()">
+  <div class="product-form-container" (click)="$event.stopPropagation()">
+    <div class="dialog-header">
+      <div class="dialog-title">
+        <mat-icon>{{ editingProduct ? 'edit' : 'add_circle' }}</mat-icon>
+        <h2>{{ editingProduct ? 'Modifier le produit' : 'Nouveau produit' }}</h2>
+      </div>
+      <button mat-icon-button (click)="cancelForm()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <div class="dialog-content">
+      <form [formGroup]="form" class="product-form">
+
+        <div class="form-row">
+          <!-- Name -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nom du produit</mat-label>
+            <input matInput formControlName="nom" placeholder="Ex: Tomates cerises bio">
+            <mat-error *ngIf="form.get('nom')?.hasError('required')">
+              Le nom est obligatoire
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <!-- Description -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Description</mat-label>
+          <textarea matInput formControlName="description" rows="3"
+                    placeholder="Décrivez votre produit..."></textarea>
+        </mat-form-field>
+
+        <!-- Category -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Catégorie</mat-label>
+          <mat-select formControlName="categoryId">
+            <mat-option [value]="null">Aucune catégorie</mat-option>
+            <mat-option *ngFor="let cat of availableCategories" [value]="cat.id">
+              {{ cat.nom }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <div class="form-row-2">
+          <!-- Price -->
+          <mat-form-field appearance="outline">
+            <mat-label>Prix (DT)</mat-label>
+            <input matInput type="number" formControlName="prix" min="0" step="0.01">
+            <mat-error *ngIf="form.get('prix')?.hasError('required')">Obligatoire</mat-error>
+            <mat-error *ngIf="form.get('prix')?.hasError('min')">Prix invalide</mat-error>
+          </mat-form-field>
+
+          <!-- Promo price -->
+          <mat-form-field appearance="outline">
+            <mat-label>Prix promo (DT)</mat-label>
+            <input matInput type="number" formControlName="prixPromo" min="0" step="0.01">
+            <mat-hint>Optionnel</mat-hint>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row-2">
+          <!-- Stock -->
+          <mat-form-field appearance="outline">
+            <mat-label>Stock disponible</mat-label>
+            <input matInput type="number" formControlName="stock" min="0">
+            <mat-error *ngIf="form.get('stock')?.hasError('required')">Obligatoire</mat-error>
+          </mat-form-field>
+
+          <!-- Unit -->
+          <mat-form-field appearance="outline">
+            <mat-label>Unité</mat-label>
+            <mat-select formControlName="unite">
+              <mat-option value="KG">Kilogramme (kg)</mat-option>
+              <mat-option value="G">Gramme (g)</mat-option>
+              <mat-option value="L">Litre (L)</mat-option>
+              <mat-option value="PIECE">Pièce</mat-option>
+              <mat-option value="BOTTE">Botte</mat-option>
+              <mat-option value="BOITE">Boîte</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Image — URL ou fichier local (base64 supporté via @Lob LONGTEXT) -->
+        <div class="image-upload-section">
+          <div class="image-upload-label">Image du produit</div>
+
+          <!-- Prévisualisation -->
+          <div class="image-preview-wrap" *ngIf="imagePreview">
+            <img [src]="imagePreview" alt="Aperçu" class="image-preview"
+                 (error)="imagePreview = null">
+            <button class="image-preview-remove" type="button" (click)="removeImage()">✕</button>
+          </div>
+
+          <!-- Zone de drop -->
+          <div class="image-drop-zone"
+               *ngIf="!imagePreview"
+               (click)="fileInput.click()"
+               (dragover)="$event.preventDefault()"
+               (drop)="onFileDrop($event)">
+            <mat-icon>cloud_upload</mat-icon>
+            <span>Cliquez ou glissez une image locale</span>
+            <span class="image-drop-hint">JPG, PNG, WEBP — max 5 MB</span>
+          </div>
+
+          <input #fileInput type="file" accept="image/*" style="display:none"
+                 (change)="onFileSelected($event)">
+
+          <!-- URL de l'image -->
+          <mat-form-field appearance="outline" class="full-width" style="margin-top:8px">
+            <mat-label>Ou entrez une URL d'image</mat-label>
+            <input matInput formControlName="imageUrl"
+                   placeholder="https://exemple.com/image.jpg"
+                   (input)="onUrlInput($event)">
+            <mat-icon matSuffix>link</mat-icon>
+            <mat-hint>Image locale ou lien externe — les deux sont acceptés</mat-hint>
+          </mat-form-field>
+        </div>
+
+      </form>
+    </div>
+
+    <div class="dialog-actions">
+      <button mat-button (click)="cancelForm()">Annuler</button>
+      <button mat-raised-button color="primary"
+              [disabled]="form.invalid || isSaving"
+              (click)="saveProduct()">
+        <mat-spinner *ngIf="isSaving" diameter="16" class="btn-spinner"></mat-spinner>
+        <mat-icon *ngIf="!isSaving">save</mat-icon>
+        <span>{{ editingProduct ? 'Enregistrer' : 'Créer le produit' }}</span>
+      </button>
+    </div>
+  </div>
+</div>

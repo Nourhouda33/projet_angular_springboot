@@ -1,0 +1,106 @@
+<!-- src/app/components/login/login.component.html -->
+
+<div class="auth-page">
+  <div class="auth-split">
+
+    <!-- Left — image hero-farmer -->
+    <div class="auth-branding">
+      <img src="assets/images/hero-farmer.png"
+           alt="FermeDirecte — Produits frais de la ferme"
+           class="auth-branding__img">
+      <!-- Overlay avec texte par-dessus -->
+      <div class="auth-branding__overlay">
+        <div class="auth-branding__content">
+        <h1 class="auth-branding__title">FermeDirecte</h1>
+          <p class="auth-branding__sub">
+            Des produits frais, directement<br>des fermes tunisiennes à votre table.
+          </p>
+          <div class="auth-branding__badges">
+            <span class="auth-badge">✅ Producteurs certifiés</span>
+            <span class="auth-badge">🚚 Livraison rapide</span>
+            <span class="auth-badge">🌿 100% naturels</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right form panel -->
+    <div class="auth-form-panel">
+      <div class="auth-form-wrap">
+
+        <!-- Lien retour -->
+        <a class="auth-back-link" routerLink="/products">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Retour aux produits
+        </a>
+
+        <div class="form-header">
+          <h2>Connexion</h2>
+          <p>Accédez à votre espace personnel</p>
+        </div>
+
+        <!-- Alert message -->
+        <div class="alert alert-error" *ngIf="errorMessage">
+          <mat-icon>error_outline</mat-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="onLogin()" class="auth-form">
+
+          <!-- Email -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Adresse email</mat-label>
+            <input matInput type="email" formControlName="email"
+                   placeholder="exemple@email.com" autocomplete="email">
+            <mat-icon matSuffix>mail_outline</mat-icon>
+            <mat-error *ngIf="form.get('email')?.hasError('required')">
+              L'email est obligatoire
+            </mat-error>
+            <mat-error *ngIf="form.get('email')?.hasError('email')">
+              Entrez un email valide
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Password -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Mot de passe</mat-label>
+            <input matInput [type]="hidePassword ? 'password' : 'text'"
+                   formControlName="motDePasse" autocomplete="current-password">
+            <button mat-icon-button matSuffix type="button"
+                    (click)="hidePassword = !hidePassword"
+                    [attr.aria-label]="hidePassword ? 'Afficher' : 'Masquer'">
+              <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-error *ngIf="form.get('motDePasse')?.hasError('required')">
+              Le mot de passe est obligatoire
+            </mat-error>
+            <mat-error *ngIf="form.get('motDePasse')?.hasError('minlength')">
+              Au moins 8 caractères requis
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Submit -->
+          <button mat-raised-button color="primary" type="submit" class="submit-btn"
+                  [disabled]="form.invalid || isLoading">
+            <mat-spinner *ngIf="isLoading" diameter="18" class="btn-spinner"></mat-spinner>
+            <mat-icon *ngIf="!isLoading">login</mat-icon>
+            <span>{{ isLoading ? 'Connexion...' : 'Se connecter' }}</span>
+          </button>
+
+        </form>
+
+        <div class="form-footer">
+          <a routerLink="/forgot-password" class="form-footer__forgot">Mot de passe oublié ?</a>
+          <div class="form-footer__register">
+            <span>Pas encore de compte ?</span>
+            <a routerLink="/register">Créer un compte</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>

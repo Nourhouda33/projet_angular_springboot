@@ -1,0 +1,10 @@
+{
+  "hosting": {
+    "public": "dist/ferme-directe",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}

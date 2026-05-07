@@ -1,0 +1,585 @@
+<!-- src/app/components/orders/orders.component.html -->
+
+<div class="orders-page">
+
+  <div class="page-header">
+    <div>
+      <h2>
+        <mat-icon>receipt_long</mat-icon>
+        {{ authService.isAdmin() ? 'Toutes les Commandes' : (authService.isSeller() ? 'Commandes de mes produits' : 'Mes Commandes') }}
+      </h2>
+      <p>{{ authService.isAdmin() ? 'Gérez toutes les commandes de la plateforme' : (authService.isSeller() ? 'Gérez les commandes contenant vos produits' : 'Suivez l\'état de vos commandes') }}</p>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-container" *ngIf="isLoading">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Chargement des commandes...</p>
+  </div>
+
+  <!-- Table -->
+  <mat-card class="table-card" *ngIf="!isLoading">
+
+    <!-- Barre de recherche + filtre statut -->
+    <div class="filters-bar">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Rechercher</mat-label>
+        <input matInput [(ngModel)]="searchText" (input)="applyFilters()"
+               placeholder="N° commande, client, email...">
+        <mat-icon matPrefix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Statut</mat-label>
+        <mat-select [(ngModel)]="selectedStatus" (selectionChange)="applyFilters()">
+          <mat-option value="">Tous</mat-option>
+          <mat-option value="PENDING">En attente</mat-option>
+          <mat-option value="PAID">Confirmé</mat-option>
+          <mat-option value="PROCESSING">En préparation</mat-option>
+          <mat-option value="SHIPPED">En livraison</mat-option>
+          <mat-option value="DELIVERED">Livré</mat-option>
+          <mat-option value="CANCELLED">Annulé</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="table-wrap">
+      <table mat-table [dataSource]="dataSource" matSort class="orders-table">
+
+        <!-- N° Commande -->
+        <ng-container matColumnDef="numeroCommande">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>N° Commande</th>
+          <td mat-cell *matCellDef="let order">
+            <strong class="order-number">{{ order.numeroCommande }}</strong>
+          </td>
+        </ng-container>
+
+        <!-- Date -->
+        <ng-container matColumnDef="dateCommande">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+          <td mat-cell *matCellDef="let order">
+            <span class="date-text">{{ order.dateCommande | date:'dd/MM/yyyy' }}</span>
+            <span class="time-text">{{ order.dateCommande | date:'HH:mm' }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Client — cliquable pour voir/modifier les coordonnées -->
+        <ng-container matColumnDef="client">
+          <th mat-header-cell *matHeaderCellDef>Client</th>
+          <td mat-cell *matCellDef="let order">
+            <button class="client-btn"
+                    (click)="openClientDialog(order); $event.stopPropagation()"
+                    matTooltip="Voir / modifier les coordonnées">
+              <mat-icon class="client-icon">person</mat-icon>
+              <span class="client-name">
+                {{ order.prenomClient }} {{ order.nomClient }}
+              </span>
+              <mat-icon class="client-edit-icon">edit</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <!-- Total -->
+        <ng-container matColumnDef="montantTotal">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Total</th>
+          <td mat-cell *matCellDef="let order">
+            <strong class="amount">{{ order.totalTTC | number:'1.2-2' }} DT</strong>
+          </td>
+        </ng-container>
+
+        <!-- Paiement -->
+        <ng-container matColumnDef="statutPaiement">
+          <th mat-header-cell *matHeaderCellDef>Paiement</th>
+          <td mat-cell *matCellDef="let order">
+            <span class="payment-badge" [ngClass]="getPaymentClass(order.statutPaiement)">
+              {{ getPaymentLabel(order.statutPaiement) }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Statut -->
+        <ng-container matColumnDef="statut">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Statut</th>
+          <td mat-cell *matCellDef="let order">
+            <span class="status-badge" [ngClass]="getStatusClass(order.statut)">
+              <span class="status-dot"></span>
+              {{ getStatusLabel(order.statut) }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Actions Admin/Seller -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let order">
+            <div class="action-buttons">
+              <button mat-icon-button *ngIf="order.statut === 'PENDING'"
+                      (click)="updateStatus(order, 'PAID'); $event.stopPropagation()"
+                      matTooltip="Confirmer" color="primary">
+                <mat-icon>check_circle</mat-icon>
+              </button>
+              <button mat-icon-button *ngIf="order.statut === 'PAID'"
+                      (click)="updateStatus(order, 'PROCESSING'); $event.stopPropagation()"
+                      matTooltip="En préparation" color="accent">
+                <mat-icon>settings</mat-icon>
+              </button>
+              <button mat-icon-button *ngIf="order.statut === 'PROCESSING'"
+                      (click)="updateStatus(order, 'SHIPPED'); $event.stopPropagation()"
+                      matTooltip="Expédier" color="accent">
+                <mat-icon>local_shipping</mat-icon>
+              </button>
+              <button mat-icon-button *ngIf="order.statut === 'SHIPPED'"
+                      (click)="updateStatus(order, 'DELIVERED'); $event.stopPropagation()"
+                      matTooltip="Livré" color="primary">
+                <mat-icon>done_all</mat-icon>
+              </button>
+              <button mat-icon-button [matMenuTriggerFor]="statusMenu"
+                      (click)="$event.stopPropagation()" matTooltip="Plus d'actions">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #statusMenu="matMenu">
+                <button mat-menu-item *ngFor="let s of availableStatuses"
+                        (click)="updateStatus(order, s.value)"
+                        [disabled]="order.statut === s.value">
+                  <mat-icon>{{ getStatusIcon(s.value) }}</mat-icon>
+                  <span>{{ s.label }}</span>
+                </button>
+              </mat-menu>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Annuler (CUSTOMER) -->
+        <ng-container matColumnDef="cancelAction">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let order">
+            <button mat-icon-button color="warn"
+                    *ngIf="canCancel(order)"
+                    (click)="cancelOrder(order); $event.stopPropagation()"
+                    matTooltip="Annuler la commande">
+              <mat-icon>cancel</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+            class="table-row"
+            (click)="authService.isCustomer() ? openCustomerOrderDetail(row) : openOrderDetail(row)"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
+            <div class="empty-state">
+              <div class="empty-icon"><mat-icon>receipt_long</mat-icon></div>
+              <h3>Aucune commande</h3>
+              <p>{{ authService.isAdmin() ? 'Aucune commande enregistrée.' : 'Vous n\'avez pas encore passé de commande.' }}</p>
+              <button mat-raised-button color="primary" routerLink="/products"
+                      *ngIf="!authService.isAdmin() && !authService.isSeller()">
+                <mat-icon>storefront</mat-icon> Voir les produits
+              </button>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons></mat-paginator>
+  </mat-card>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     DIALOG — Coordonnées client + adresse livraison
+     ══════════════════════════════════════════════════════ -->
+<ng-template #clientDialog>
+  <div class="dialog-container">
+
+    <div class="dialog-header">
+      <div class="dialog-title-wrap">
+        <mat-icon>person</mat-icon>
+        <h2>Coordonnées du client</h2>
+      </div>
+      <button mat-icon-button mat-dialog-close>
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <mat-dialog-content *ngIf="selectedOrder">
+
+      <!-- ── Infos client ── -->
+      <section class="dialog-section">
+        <h3 class="dialog-section-title">
+          <mat-icon>account_circle</mat-icon> Informations personnelles
+        </h3>
+
+        <div class="info-grid" *ngIf="!editingClient">
+          <div class="info-item">
+            <span class="info-label">Prénom</span>
+            <span class="info-value">{{ selectedOrder.prenomClient || '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Nom</span>
+            <span class="info-value">{{ selectedOrder.nomClient || '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Email</span>
+            <span class="info-value">{{ selectedOrder.emailClient || '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Téléphone</span>
+            <span class="info-value">{{ selectedOrder.telephoneClient || '—' }}</span>
+          </div>
+          <div class="info-item" *ngIf="authService.isAdmin()">
+            <span class="info-label">ID Client</span>
+            <span class="info-value">#{{ selectedOrder.clientId }}</span>
+          </div>
+        </div>
+
+        <!-- Formulaire édition client -->
+        <form [formGroup]="clientForm" class="edit-form" *ngIf="editingClient">
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Prénom</mat-label>
+              <input matInput formControlName="prenom">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Nom</mat-label>
+              <input matInput formControlName="nom">
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Email</mat-label>
+              <input matInput formControlName="email" type="email">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Téléphone</mat-label>
+              <input matInput formControlName="telephone">
+            </mat-form-field>
+          </div>
+        </form>
+
+        <div class="section-actions" *ngIf="authService.isAdmin()">
+          <button mat-stroked-button *ngIf="!editingClient" (click)="editingClient = true">
+            <mat-icon>edit</mat-icon> Modifier
+          </button>
+          <button mat-raised-button color="primary" *ngIf="editingClient"
+                  (click)="saveClientInfo()" [disabled]="savingClient">
+            <mat-spinner diameter="16" *ngIf="savingClient"></mat-spinner>
+            <mat-icon *ngIf="!savingClient">save</mat-icon>
+            Enregistrer
+          </button>
+          <button mat-button *ngIf="editingClient" (click)="editingClient = false">
+            Annuler
+          </button>
+        </div>
+      </section>
+
+      <mat-divider></mat-divider>
+
+      <!-- ── Adresse de livraison ── -->
+      <section class="dialog-section">
+        <h3 class="dialog-section-title">
+          <mat-icon>location_on</mat-icon> Adresse de livraison
+        </h3>
+
+        <div class="info-grid" *ngIf="!editingAddress">
+          <div class="info-item">
+            <span class="info-label">Destinataire</span>
+            <span class="info-value">{{ selectedOrder.adressePrenom }} {{ selectedOrder.adresseNom }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Rue</span>
+            <span class="info-value">{{ selectedOrder.adresseRue || '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Ville</span>
+            <span class="info-value">{{ selectedOrder.adresseVille || '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Code postal</span>
+            <span class="info-value">{{ selectedOrder.adresseCodePostal || '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Gouvernorat</span>
+            <span class="info-value">{{ selectedOrder.adresseGouvernorat || '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Pays</span>
+            <span class="info-value">{{ selectedOrder.adressePays || '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Tél. livraison</span>
+            <span class="info-value">{{ selectedOrder.adresseTelephone || '—' }}</span>
+          </div>
+        </div>
+
+        <!-- Formulaire édition adresse -->
+        <form [formGroup]="addressForm" class="edit-form" *ngIf="editingAddress">
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Prénom destinataire</mat-label>
+              <input matInput formControlName="prenom">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Nom destinataire</mat-label>
+              <input matInput formControlName="nom">
+            </mat-form-field>
+          </div>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Rue</mat-label>
+            <input matInput formControlName="rue">
+          </mat-form-field>
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Ville</mat-label>
+              <input matInput formControlName="ville">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Code postal</mat-label>
+              <input matInput formControlName="codePostal">
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Gouvernorat</mat-label>
+              <input matInput formControlName="gouvernorat">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Pays</mat-label>
+              <input matInput formControlName="pays">
+            </mat-form-field>
+          </div>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Téléphone livraison</mat-label>
+            <input matInput formControlName="telephone">
+          </mat-form-field>
+        </form>
+
+        <div class="section-actions" *ngIf="authService.isAdmin()">
+          <button mat-stroked-button *ngIf="!editingAddress" (click)="editingAddress = true">
+            <mat-icon>edit</mat-icon> Modifier l'adresse
+          </button>
+          <button mat-raised-button color="primary" *ngIf="editingAddress"
+                  (click)="saveAddress()" [disabled]="savingAddress">
+            <mat-spinner diameter="16" *ngIf="savingAddress"></mat-spinner>
+            <mat-icon *ngIf="!savingAddress">save</mat-icon>
+            Enregistrer
+          </button>
+          <button mat-button *ngIf="editingAddress" (click)="editingAddress = false">
+            Annuler
+          </button>
+        </div>
+      </section>
+
+      <mat-divider></mat-divider>
+
+      <!-- ── Résumé commande ── -->
+      <section class="dialog-section">
+        <h3 class="dialog-section-title">
+          <mat-icon>receipt</mat-icon> Résumé de la commande
+        </h3>
+        <div class="order-summary">
+          <div class="summary-row">
+            <span>N° Commande</span>
+            <strong>{{ selectedOrder.numeroCommande }}</strong>
+          </div>
+          <div class="summary-row">
+            <span>Statut</span>
+            <span class="status-badge" [ngClass]="getStatusClass(selectedOrder.statut)">
+              {{ getStatusLabel(selectedOrder.statut) }}
+            </span>
+          </div>
+          <div class="summary-row">
+            <span>Sous-total</span>
+            <span>{{ selectedOrder.sousTotal | number:'1.2-2' }} DT</span>
+          </div>
+          <div class="summary-row" *ngIf="selectedOrder.remise > 0">
+            <span>Réduction</span>
+            <span class="text-success">-{{ selectedOrder.remise | number:'1.2-2' }} DT</span>
+          </div>
+          <div class="summary-row">
+            <span>Frais de livraison</span>
+            <span>{{ selectedOrder.fraisLivraison | number:'1.2-2' }} DT</span>
+          </div>
+          <div class="summary-row total-row">
+            <strong>Total TTC</strong>
+            <strong class="total-amount">{{ selectedOrder.totalTTC | number:'1.2-2' }} DT</strong>
+          </div>
+        </div>
+      </section>
+
+    </mat-dialog-content>
+
+    <mat-dialog-actions class="dialog-footer">
+      <button mat-button mat-dialog-close>Fermer</button>
+    </mat-dialog-actions>
+  </div>
+</ng-template>
+
+<!-- ══════════════════════════════════════════════════════
+     DIALOG — Détails commande (vue CLIENT)
+     ══════════════════════════════════════════════════════ -->
+<ng-template #customerOrderDialog>
+  <div class="dialog-container">
+
+    <!-- En-tête -->
+    <div class="dialog-header">
+      <div class="dialog-title-wrap">
+        <mat-icon>receipt_long</mat-icon>
+        <div>
+          <h2>Commande {{ selectedOrder?.numeroCommande }}</h2>
+          <span class="dialog-date">{{ selectedOrder?.dateCommande | date:'dd MMMM yyyy à HH:mm' }}</span>
+        </div>
+      </div>
+      <button mat-icon-button mat-dialog-close>
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <mat-dialog-content *ngIf="selectedOrder" class="customer-dialog-content">
+
+      <!-- ── Statut + suivi ── -->
+      <section class="cust-section">
+        <div class="status-track">
+          <div class="status-track__badge">
+            <span class="status-badge" [ngClass]="getStatusClass(selectedOrder.statut)">
+              <span class="status-dot"></span>
+              {{ getStatusLabel(selectedOrder.statut) }}
+            </span>
+            <span class="payment-badge" [ngClass]="getPaymentClass(selectedOrder.statutPaiement)">
+              {{ getPaymentLabel(selectedOrder.statutPaiement) }}
+            </span>
+          </div>
+
+          <!-- Barre de progression -->
+          <div class="progress-steps">
+            <div class="step" [class.step--done]="isStepDone('PENDING')"
+                             [class.step--active]="selectedOrder.statut === 'PENDING'">
+              <div class="step__dot"><mat-icon>schedule</mat-icon></div>
+              <span>En attente</span>
+            </div>
+            <div class="step__line" [class.step__line--done]="isStepDone('PAID')"></div>
+            <div class="step" [class.step--done]="isStepDone('PAID')"
+                             [class.step--active]="selectedOrder.statut === 'PAID'">
+              <div class="step__dot"><mat-icon>check_circle</mat-icon></div>
+              <span>Confirmé</span>
+            </div>
+            <div class="step__line" [class.step__line--done]="isStepDone('PROCESSING')"></div>
+            <div class="step" [class.step--done]="isStepDone('PROCESSING')"
+                             [class.step--active]="selectedOrder.statut === 'PROCESSING'">
+              <div class="step__dot"><mat-icon>settings</mat-icon></div>
+              <span>Préparation</span>
+            </div>
+            <div class="step__line" [class.step__line--done]="isStepDone('SHIPPED')"></div>
+            <div class="step" [class.step--done]="isStepDone('SHIPPED')"
+                             [class.step--active]="selectedOrder.statut === 'SHIPPED'">
+              <div class="step__dot"><mat-icon>local_shipping</mat-icon></div>
+              <span>En livraison</span>
+            </div>
+            <div class="step__line" [class.step__line--done]="isStepDone('DELIVERED')"></div>
+            <div class="step" [class.step--done]="isStepDone('DELIVERED')"
+                             [class.step--active]="selectedOrder.statut === 'DELIVERED'">
+              <div class="step__dot"><mat-icon>done_all</mat-icon></div>
+              <span>Livré</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <mat-divider></mat-divider>
+
+      <!-- ── Articles commandés ── -->
+      <section class="cust-section">
+        <h3 class="cust-section-title">
+          <mat-icon>shopping_bag</mat-icon> Articles commandés
+        </h3>
+        <div class="cust-items">
+          <div class="cust-item" *ngFor="let item of selectedOrder.lignes">
+            <div class="cust-item__info">
+              <span class="cust-item__name">{{ item.nomProduit }}</span>
+              <span class="cust-item__variant" *ngIf="item.infoVariante">
+                {{ item.infoVariante }}
+              </span>
+            </div>
+            <div class="cust-item__right">
+              <span class="cust-item__qty">x{{ item.quantite }}</span>
+              <span class="cust-item__price">
+                {{ (item.prixUnitaire * item.quantite) | number:'1.2-2' }} DT
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <mat-divider></mat-divider>
+
+      <!-- ── Adresse de livraison ── -->
+      <section class="cust-section">
+        <h3 class="cust-section-title">
+          <mat-icon>location_on</mat-icon> Adresse de livraison
+        </h3>
+        <div class="cust-address">
+          <p *ngIf="selectedOrder.adressePrenom || selectedOrder.adresseNom">
+            <strong>{{ selectedOrder.adressePrenom }} {{ selectedOrder.adresseNom }}</strong>
+          </p>
+          <p *ngIf="selectedOrder.adresseRue">{{ selectedOrder.adresseRue }}</p>
+          <p *ngIf="selectedOrder.adresseVille">
+            {{ selectedOrder.adresseCodePostal }} {{ selectedOrder.adresseVille }}
+            <span *ngIf="selectedOrder.adresseGouvernorat"> — {{ selectedOrder.adresseGouvernorat }}</span>
+          </p>
+          <p *ngIf="selectedOrder.adressePays">{{ selectedOrder.adressePays }}</p>
+          <p *ngIf="selectedOrder.adresseTelephone">
+            <mat-icon style="font-size:14px;vertical-align:middle">phone</mat-icon>
+            {{ selectedOrder.adresseTelephone }}
+          </p>
+        </div>
+      </section>
+
+      <mat-divider></mat-divider>
+
+      <!-- ── Récapitulatif financier ── -->
+      <section class="cust-section">
+        <h3 class="cust-section-title">
+          <mat-icon>receipt</mat-icon> Récapitulatif
+        </h3>
+        <div class="cust-totals">
+          <div class="cust-total-row">
+            <span>Sous-total</span>
+            <span>{{ selectedOrder.sousTotal | number:'1.2-2' }} DT</span>
+          </div>
+          <div class="cust-total-row cust-total-row--discount"
+               *ngIf="selectedOrder.remise > 0">
+            <span>🎟️ Réduction coupon</span>
+            <span>-{{ selectedOrder.remise | number:'1.2-2' }} DT</span>
+          </div>
+          <div class="cust-total-row">
+            <span>Frais de livraison</span>
+            <span>{{ selectedOrder.fraisLivraison | number:'1.2-2' }} DT</span>
+          </div>
+          <div class="cust-total-row cust-total-row--total">
+            <strong>Total TTC</strong>
+            <strong>{{ selectedOrder.totalTTC | number:'1.2-2' }} DT</strong>
+          </div>
+        </div>
+      </section>
+
+    </mat-dialog-content>
+
+    <!-- Footer avec bouton annuler si éligible -->
+    <mat-dialog-actions class="dialog-footer customer-footer">
+      <button mat-stroked-button color="warn"
+              *ngIf="selectedOrder && canCancel(selectedOrder)"
+              (click)="cancelOrderFromDialog()"
+              [disabled]="cancellingFromDialog">
+        <mat-spinner diameter="16" *ngIf="cancellingFromDialog"></mat-spinner>
+        <mat-icon *ngIf="!cancellingFromDialog">cancel</mat-icon>
+        Annuler la commande
+      </button>
+      <button mat-raised-button color="primary" mat-dialog-close>
+        Fermer
+      </button>
+    </mat-dialog-actions>
+
+  </div>
+</ng-template>
