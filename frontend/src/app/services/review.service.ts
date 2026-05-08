@@ -15,13 +15,28 @@ export class ReviewService {
     return this.http.post<Review>(this.base, req);
   }
 
-  // Récupérer les avis approuvés d'un produit (public)
+  // Récupérer les avis actifs d'un produit (public)
   getAvisParProduit(productId: number): Observable<Review[]> {
     return this.http.get<Review[]>(`${this.base}/product/${productId}`);
   }
 
-  // Approuver un avis (ADMIN)
-  approuver(id: number): Observable<Review> {
-    return this.http.put<Review>(`${this.base}/${id}/approve`, {});
+  // ADMIN — Tous les avis
+  getAllAvis(): Observable<Review[]> {
+    return this.http.get<Review[]>(this.base);
+  }
+
+  // ADMIN — Activer un avis
+  activerAvis(id: number): Observable<Review> {
+    return this.http.put<Review>(`${this.base}/${id}/activate`, {});
+  }
+
+  // ADMIN — Désactiver un avis (masquer du public)
+  desactiverAvis(id: number): Observable<Review> {
+    return this.http.put<Review>(`${this.base}/${id}/deactivate`, {});
+  }
+
+  // ADMIN — Supprimer un avis
+  supprimerAvis(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/${id}`);
   }
 }

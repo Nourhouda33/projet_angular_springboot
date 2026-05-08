@@ -159,15 +159,12 @@ export class CheckoutComponent implements OnInit {
     this.isValidatingCoupon = true;
     this.couponError = '';
 
-    // Pour l'instant, on envoie un tableau vide pour les catégories
-    // car CartLine ne contient pas les informations de catégorie
-    const categoryIds: number[] = [];
-
+    // Le backend récupère lui-même les catégories du panier — pas besoin de les envoyer
     this.couponService.validateCoupon(
       this.couponCode.toUpperCase(),
       this.cart.sousTotal || 0,
-      5.0,  // Frais de livraison par défaut
-      categoryIds
+      5.0,
+      []
     ).subscribe({
       next: (validation) => {
         this.isValidatingCoupon = false;

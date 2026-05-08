@@ -60,10 +60,12 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     // -------------------------------------------------------
     // Top-selling : produits les plus commandés
-    // Trie par quantité totale vendue dans les OrderItems
+    // JOIN optimisé — une seule requête SQL avec GROUP BY
     // -------------------------------------------------------
     @Query("SELECT p FROM Product p " +
+           "LEFT JOIN OrderItem oi ON oi.produit = p " +
            "WHERE p.actif = true " +
-           "ORDER BY (SELECT COALESCE(SUM(oi.quantite), 0) FROM OrderItem oi WHERE oi.produit = p) DESC")
+           "GROUP BY p " +
+           "ORDER BY COALESCE(SUM(oi.quantite), 0) DESC")
     List<Product> findTopSelling(Pageable pageable);
 }

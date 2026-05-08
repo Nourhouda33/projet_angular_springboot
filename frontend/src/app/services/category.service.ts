@@ -1,39 +1,53 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of, shareReplay } from 'rxjs';
+import { tap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { Category, CategoryRequest } from '../models';
 
 @Injectable({ providedIn: 'root' })
 export class CategoryService {
-  // URL de base de l'API
   private base: string = `${environment.apiUrl}/categories`;
 
-  // Injection de dépendances
+  // Cache mémoire : évite de rappeler l'API si les catégories sont déjà chargées
+  private cache$: Observable<Category[]> | null = null;
+
   constructor(private http: HttpClient) {}
 
-  // Récupération de toutes les catégories (arbre hiérarchique)
+  // Récupération de toutes les catégories — mise en cache automatique
   getAll(): Observable<Category[]> {
-    return this.http.get<Category[]>(this.base);
+    if (!this.cache$) {
+      this.cache$ = this.http.get<Category[]>(this.base).pipe(
+        shareReplay(1)  // partage le résultat entre tous les abonnés (layout + products)
+      );
+    }
+    return this.cache$;
   }
 
-  // Récupération d'une catégorie par ID
+  // Invalider le cache après création/modification/suppression
+  invalidateCache(): void {
+    this.cache$ = null;
+  }
+
   getById(id: number): Observable<Category> {
     return this.http.get<Category>(`${this.base}/${id}`);
   }
 
-  // Création d'une nouvelle catégorie
   create(req: CategoryRequest): Observable<Category> {
-    return this.http.post<Category>(this.base, req);
+    return this.http.post<Category>(this.base, req).pipe(
+      tap(() => this.invalidateCache())
+    );
   }
 
-  // Mise à jour d'une catégorie existante
   update(id: number, req: CategoryRequest): Observable<Category> {
-    return this.http.put<Category>(`${this.base}/${id}`, req);
+    return this.http.put<Category>(`${this.base}/${id}`, req).pipe(
+      tap(() => this.invalidateCache())
+    );
   }
 
-  // Suppression d'une catégorie
   delete(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.base}/${id}`);
+    return this.http.delete<void>(`${this.base}/${id}`).pipe(
+      tap(() => this.invalidateCache())
+    );
   }
 }

@@ -35,6 +35,14 @@ export class AuthInterceptor implements HttpInterceptor {
       || request.url.includes('/auth/forgot-password')
       || request.url.includes('/auth/reset-password');
 
+    // Ajouter le header ngrok sur toutes les requêtes (évite la page d'avertissement)
+    const isNgrok = request.url.includes('ngrok');
+    if (isNgrok) {
+      request = request.clone({
+        setHeaders: { 'ngrok-skip-browser-warning': 'true' }
+      });
+    }
+
     const token = this.authService.getToken();
     if (token && !isAuthEndpoint) {
       request = this.addToken(request, token);
@@ -62,10 +70,13 @@ export class AuthInterceptor implements HttpInterceptor {
     );
   }
 
-  // Ajoute le Bearer token à la requête
+  // Ajoute le Bearer token + header ngrok (évite la page d'avertissement ngrok)
   private addToken(request: HttpRequest<unknown>, token: string): HttpRequest<unknown> {
     return request.clone({
-      setHeaders: { Authorization: `Bearer ${token}` }
+      setHeaders: {
+        Authorization: `Bearer ${token}`,
+        'ngrok-skip-browser-warning': 'true'
+      }
     });
   }
 

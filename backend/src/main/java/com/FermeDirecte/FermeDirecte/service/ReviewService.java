@@ -50,7 +50,7 @@ public class ReviewService {
                 .produit(produit)
                 .note(request.getNote())
                 .commentaire(request.getCommentaire())
-                .approuve(false)
+                .approuve(true)   // Visible immédiatement — l'admin peut désactiver ensuite
                 .build();
 
         return toResponse(reviewRepository.save(review));
@@ -76,11 +76,39 @@ public class ReviewService {
         return toResponse(reviewRepository.save(review));
     }
 
+    // Récupérer TOUS les avis pour l'admin (actifs + désactivés)
+    @Transactional(readOnly = true)
+    public List<ReviewResponse> getAll() {
+        return reviewRepository.findAllByOrderByDateCreationDesc()
+                .stream()
+                .map(this::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    // Désactiver un avis (le masquer du public)
+    @Transactional
+    public ReviewResponse desactiver(Long id) {
+        Review review = reviewRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Review", id));
+        review.setApprouve(false);
+        return toResponse(reviewRepository.save(review));
+    }
+
+    // Supprimer un avis
+    @Transactional
+    public void supprimer(Long id) {
+        Review review = reviewRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Review", id));
+        reviewRepository.delete(review);
+    }
+
     private ReviewResponse toResponse(Review r) {
 
         return ReviewResponse.builder()
                 .id(r.getId())
                 .nomClient(r.getClient().getPrenom() + " " + r.getClient().getNom())
+                .nomProduit(r.getProduit().getNom())
+                .produitId(r.getProduit().getId())
                 .note(r.getNote())
                 .commentaire(r.getCommentaire())
                 .dateCreation(r.getDateCreation())

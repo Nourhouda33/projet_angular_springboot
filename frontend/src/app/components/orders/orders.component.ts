@@ -114,8 +114,10 @@ export class OrdersComponent implements OnInit, AfterViewInit {
 
     op.subscribe({
       next: (orders) => {
-        this.allOrders = orders;
-        this.dataSource.data = orders;
+        this.allOrders = orders.sort((a, b) =>
+          new Date(b.dateCommande).getTime() - new Date(a.dateCommande).getTime()
+        );
+        this.dataSource.data = this.allOrders;
         this.isLoading = false;
       },
       error: () => {

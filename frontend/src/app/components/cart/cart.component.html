@@ -1,12 +1,15 @@
-<!-- src/app/components/cart/cart.component.html -->
+<!-- cart.component.html -->
 
 <div class="cart-page">
 
   <div class="page-header">
-    <h2>
+    <div class="page-header-left">
       <mat-icon>shopping_cart</mat-icon>
-      Mon Panier
-    </h2>
+      <h2>Mon Panier</h2>
+    </div>
+    <span class="page-header-count" *ngIf="cart && cart.lignes.length > 0">
+      {{ cart.lignes.length }} article{{ cart.lignes.length > 1 ? 's' : '' }}
+    </span>
   </div>
 
   <!-- Loading -->
@@ -31,24 +34,38 @@
   <!-- Cart content -->
   <div class="cart-layout" *ngIf="!isLoading && !isCartEmpty() && cart">
 
-    <!-- Cart items -->
+    <!-- ── LEFT : Articles ── -->
     <div class="cart-items-section">
 
-      <mat-card class="items-card">
+      <div class="items-card">
+
+        <!-- Header -->
         <div class="section-header">
-          <mat-icon>list</mat-icon>
-          <h3>Articles ({{ cart.lignes.length }})</h3>
-          <button mat-button color="warn" (click)="clearCart()" class="clear-btn">
+          <div class="section-header-left">
+            <mat-icon>format_list_bulleted</mat-icon>
+            <h3>Articles <span class="count-badge">{{ cart.lignes.length }}</span></h3>
+          </div>
+          <button class="clear-btn" (click)="clearCart()">
             <mat-icon>delete_sweep</mat-icon>
             Vider le panier
           </button>
         </div>
 
+        <!-- Column labels -->
+        <div class="items-col-labels">
+          <span class="col-product">Produit</span>
+          <span class="col-qty">Quantité</span>
+          <span class="col-unit">Prix unitaire</span>
+          <span class="col-total">Total</span>
+          <span class="col-action"></span>
+        </div>
+
+        <!-- Items list -->
         <div class="cart-items-list">
           <div class="cart-item" *ngFor="let item of cart.lignes; trackBy: trackByItem">
 
-            <!-- Product info -->
-            <div class="item-info">
+            <!-- Image + Nom -->
+            <div class="item-info col-product">
               <div class="item-image" *ngIf="item.imageUrl">
                 <img [src]="item.imageUrl" [alt]="item.nomProduit">
               </div>
@@ -56,117 +73,134 @@
                 <mat-icon>grass</mat-icon>
               </div>
               <div class="item-details">
-                <strong class="item-name">{{ item.nomProduit }}</strong>
-                <span class="item-variant" *ngIf="item.infoVariante">
-                  {{ item.infoVariante }}
-                </span>
+                <span class="item-name">{{ item.nomProduit }}</span>
+                <span class="item-variant" *ngIf="item.infoVariante">{{ item.infoVariante }}</span>
               </div>
             </div>
 
-            <!-- Quantity controls -->
-            <div class="item-quantity">
-              <button mat-icon-button (click)="decreaseQty(item)"
-                      [disabled]="item.quantite <= 1">
+            <!-- Quantité -->
+            <div class="item-quantity col-qty">
+              <button class="qty-btn" (click)="decreaseQty(item)" [disabled]="item.quantite <= 1">
                 <mat-icon>remove</mat-icon>
               </button>
               <span class="qty-value">{{ item.quantite }}</span>
-              <button mat-icon-button (click)="increaseQty(item)">
+              <button class="qty-btn" (click)="increaseQty(item)">
                 <mat-icon>add</mat-icon>
               </button>
             </div>
 
-            <!-- Price -->
-            <div class="item-price">
-              <strong>{{ (item.prixUnitaire * item.quantite) | number:'1.2-2' }} DT</strong>
-              <span class="unit-price">{{ item.prixUnitaire | number:'1.2-2' }} DT / unité</span>
+            <!-- Prix unitaire -->
+            <div class="item-unit-price col-unit">
+              <span class="unit-amount">{{ item.prix | number:'1.2-2' }}</span>
+              <span class="unit-label">DT / unité</span>
             </div>
 
-            <!-- Remove -->
-            <button mat-icon-button color="warn" (click)="removeItem(item)"
-                    class="remove-btn" matTooltip="Supprimer">
+            <!-- Total ligne -->
+            <div class="item-line-total col-total">
+              <span class="line-amount">{{ (item.prix * item.quantite) | number:'1.2-2' }}</span>
+              <span class="line-currency">DT</span>
+            </div>
+
+            <!-- Supprimer -->
+            <button class="remove-btn col-action" (click)="removeItem(item)" matTooltip="Supprimer">
               <mat-icon>close</mat-icon>
             </button>
 
           </div>
         </div>
-      </mat-card>
 
-      <!-- Coupon - Désactivé : Les coupons sont appliqués au checkout -->
-      <!-- 
-      <mat-card class="coupon-card">
-        <div class="section-header">
-          <mat-icon>local_offer</mat-icon>
-          <h3>Code promo</h3>
+        <!-- Footer total rapide -->
+        <div class="items-footer">
+          <span class="footer-label">Sous-total ({{ cart.lignes.length }} article{{ cart.lignes.length > 1 ? 's' : '' }})</span>
+          <span class="footer-total">{{ cart.sousTotal | number:'1.2-2' }} DT</span>
         </div>
-        <div class="coupon-form">
-          <mat-form-field appearance="outline" class="coupon-input">
-            <mat-label>Entrez votre code</mat-label>
-            <input matInput [(ngModel)]="couponCode" placeholder="Ex: BIENVENUE10"
-                   [disabled]="couponApplied">
-            <mat-icon matSuffix *ngIf="couponApplied" class="coupon-ok">check_circle</mat-icon>
-          </mat-form-field>
-          <button mat-raised-button color="primary" (click)="applyCoupon()"
-                  [disabled]="!couponCode || couponApplied || isApplyingCoupon">
-            {{ couponApplied ? 'Appliqué' : 'Appliquer' }}
-          </button>
-        </div>
-        <div class="coupon-success" *ngIf="couponApplied">
-          <mat-icon>savings</mat-icon>
-          <span>Code promo appliqué — {{ cart.remise | number:'1.2-2' }} DT de réduction</span>
-        </div>
-      </mat-card>
-      -->
 
-      <!-- Info : Les codes promo sont appliqués lors du checkout -->
-      <mat-card class="info-card">
-        <div class="info-content">
-          <mat-icon color="primary">info</mat-icon>
-          <span>Vous pourrez appliquer un code promo lors de la finalisation de votre commande</span>
-        </div>
-      </mat-card>
+      </div>
+
+      <!-- Info coupon -->
+      <div class="info-card">
+        <mat-icon>local_offer</mat-icon>
+        <span>Vous pourrez appliquer un code promo lors de la finalisation de votre commande</span>
+      </div>
 
     </div>
 
-    <!-- Order summary -->
+    <!-- ── RIGHT : Récapitulatif ── -->
     <div class="cart-summary-section">
-      <mat-card class="summary-card">
-        <div class="section-header">
-          <mat-icon>receipt</mat-icon>
+      <div class="summary-card">
+
+        <!-- Header -->
+        <div class="summary-header">
+          <mat-icon>receipt_long</mat-icon>
           <h3>Récapitulatif</h3>
         </div>
 
-        <div class="summary-content">
-          <div class="summary-row">
-            <span>Sous-total</span>
-            <span>{{ cart.sousTotal | number:'1.2-2' }} DT</span>
-          </div>
-          <div class="summary-row" *ngIf="cart.remise > 0">
-            <span class="discount-label">Réduction</span>
-            <span class="discount-value">-{{ cart.remise | number:'1.2-2' }} DT</span>
-          </div>
-          <div class="summary-row shipping-row">
-            <span>Livraison</span>
-            <span class="free-shipping">Gratuite</span>
-          </div>
-          <div class="summary-divider"></div>
-          <div class="summary-row total-row">
-            <strong>Total</strong>
-            <strong class="total-value">{{ cart.total | number:'1.2-2' }} DT</strong>
+        <!-- Mini liste produits -->
+        <div class="summary-items">
+          <div class="summary-item-row" *ngFor="let item of cart.lignes">
+            <div class="si-name-qty">
+              <span class="si-name">{{ item.nomProduit }}</span>
+              <span class="si-qty">× {{ item.quantite }}</span>
+            </div>
+            <span class="si-price">{{ (item.prix * item.quantite) | number:'1.2-2' }} DT</span>
           </div>
         </div>
 
-        <button mat-raised-button color="primary" class="checkout-btn"
-                (click)="goToCheckout()">
-          <mat-icon>payment</mat-icon>
-          Passer la commande
-        </button>
+        <div class="summary-sep"></div>
 
-        <button mat-button class="continue-btn" (click)="continueShopping()">
-          <mat-icon>arrow_back</mat-icon>
-          Continuer les achats
-        </button>
+        <!-- Totaux -->
+        <div class="summary-totals">
 
-      </mat-card>
+          <div class="totals-row">
+            <span class="totals-label">
+              <mat-icon>shopping_bag</mat-icon>
+              Sous-total
+            </span>
+            <span class="totals-value">{{ cart.sousTotal | number:'1.2-2' }} DT</span>
+          </div>
+
+          <div class="totals-row discount" *ngIf="cart.remise > 0">
+            <span class="totals-label">
+              <mat-icon>local_offer</mat-icon>
+              Réduction
+            </span>
+            <span class="totals-value discount-val">−{{ cart.remise | number:'1.2-2' }} DT</span>
+          </div>
+
+          
+
+        </div>
+
+        <div class="summary-sep"></div>
+
+        <!-- Total final -->
+        <div class="total-final">
+          <span class="total-final-label">Total TTC</span>
+          <div class="total-final-amount">
+            <span class="total-num">{{ cart.total | number:'1.2-2' }}</span>
+            <span class="total-cur">DT</span>
+          </div>
+        </div>
+
+        <!-- CTA -->
+        <div class="summary-actions">
+          <button class="checkout-btn" (click)="goToCheckout()">
+            <mat-icon>payment</mat-icon>
+            Passer la commande
+          </button>
+          <button class="continue-btn" (click)="continueShopping()">
+            <mat-icon>arrow_back</mat-icon>
+            Continuer les achats
+          </button>
+        </div>
+
+        <!-- Sécurité -->
+        <div class="security-badges">
+          <span><mat-icon>lock</mat-icon> Paiement sécurisé</span>
+          <span><mat-icon>verified_user</mat-icon> Données protégées</span>
+        </div>
+
+      </div>
     </div>
 
   </div>

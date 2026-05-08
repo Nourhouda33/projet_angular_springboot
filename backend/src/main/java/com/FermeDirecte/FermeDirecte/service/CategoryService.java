@@ -6,6 +6,8 @@ import com.FermeDirecte.FermeDirecte.exception.BadRequestException;
 import com.FermeDirecte.FermeDirecte.exception.ResourceNotFoundException;
 import com.FermeDirecte.FermeDirecte.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +20,7 @@ public class CategoryService {
 
     private final CategoryRepository categoryRepository;
 
+    @Cacheable("categories")
     @Transactional(readOnly = true)
     public List<CategoryResponse> getArbre() {
         return categoryRepository.findByParentIsNull()
@@ -26,6 +29,7 @@ public class CategoryService {
                 .collect(Collectors.toList());
     }
 
+    @CacheEvict(value = "categories", allEntries = true)
     @Transactional
     public CategoryResponse creer(CategoryRequest request) {
 
@@ -44,6 +48,7 @@ public class CategoryService {
         return toResponse(categoryRepository.save(category));
     }
 
+    @CacheEvict(value = "categories", allEntries = true)
     @Transactional
     public CategoryResponse modifier(Long id, CategoryRequest request) {
 
@@ -72,6 +77,7 @@ public class CategoryService {
         return toResponse(categoryRepository.save(category));
     }
 
+    @CacheEvict(value = "categories", allEntries = true)
     @Transactional
     public void supprimer(Long id) {
 

@@ -374,6 +374,32 @@
 
       <mat-divider></mat-divider>
 
+      <!-- ── Articles commandés ── -->
+      <section class="dialog-section">
+        <h3 class="dialog-section-title">
+          <mat-icon>shopping_bag</mat-icon> Articles commandés
+          <span class="items-count-badge">{{ selectedOrder.lignes?.length || 0 }}</span>
+        </h3>
+        <div class="order-items-list">
+          <div class="order-item-row" *ngFor="let item of selectedOrder.lignes">
+            <div class="oi-info">
+              <span class="oi-name">{{ item.nomProduit }}</span>
+              <span class="oi-variant" *ngIf="item.infoVariante">{{ item.infoVariante }}</span>
+            </div>
+            <div class="oi-right">
+              <span class="oi-qty">× {{ item.quantite }}</span>
+              <span class="oi-unit">{{ item.prixUnitaire | number:'1.2-2' }} DT/u</span>
+              <span class="oi-total">{{ (item.prixUnitaire * item.quantite) | number:'1.2-2' }} DT</span>
+            </div>
+          </div>
+          <div class="oi-empty" *ngIf="!selectedOrder.lignes || selectedOrder.lignes.length === 0">
+            <mat-icon>info</mat-icon> Aucun article
+          </div>
+        </div>
+      </section>
+
+      <mat-divider></mat-divider>
+
       <!-- ── Résumé commande ── -->
       <section class="dialog-section">
         <h3 class="dialog-section-title">

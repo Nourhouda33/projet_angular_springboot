@@ -21,7 +21,7 @@ public class ReviewController {
 
     private final ReviewService reviewService;
 
-    // ✅ POST /api/reviews — Poster un avis (CUSTOMER, achat vérifié)
+    // POST /api/reviews — Poster un avis (CUSTOMER, achat vérifié)
     @PostMapping
     @PreAuthorize("hasRole('CUSTOMER')")
     public ResponseEntity<ReviewResponse> posterAvis(
@@ -32,7 +32,7 @@ public class ReviewController {
                 .body(reviewService.poster(request, userDetails.getUsername()));
     }
 
-    // ✅ GET /api/reviews/product/{productId} — Avis d'un produit (public)
+    // GET /api/reviews/product/{productId} — Avis actifs d'un produit (public)
     @GetMapping("/product/{productId}")
     public ResponseEntity<List<ReviewResponse>> getAvisParProduit(
             @PathVariable Long productId) {
@@ -40,10 +40,32 @@ public class ReviewController {
         return ResponseEntity.ok(reviewService.getParProduit(productId));
     }
 
-    // ✅ PUT /api/reviews/{id}/approve — Approuver un avis (ADMIN)
-    @PutMapping("/{id}/approve")
+    // GET /api/reviews — Tous les avis pour l'admin
+    @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ReviewResponse> approuverAvis(@PathVariable Long id) {
+    public ResponseEntity<List<ReviewResponse>> getAllAvis() {
+        return ResponseEntity.ok(reviewService.getAll());
+    }
+
+    // PUT /api/reviews/{id}/activate — Réactiver un avis (ADMIN)
+    @PutMapping("/{id}/activate")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ReviewResponse> activerAvis(@PathVariable Long id) {
         return ResponseEntity.ok(reviewService.approuver(id));
+    }
+
+    // PUT /api/reviews/{id}/deactivate — Désactiver un avis (ADMIN)
+    @PutMapping("/{id}/deactivate")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ReviewResponse> desactiverAvis(@PathVariable Long id) {
+        return ResponseEntity.ok(reviewService.desactiver(id));
+    }
+
+    // DELETE /api/reviews/{id} — Supprimer un avis (ADMIN)
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> supprimerAvis(@PathVariable Long id) {
+        reviewService.supprimer(id);
+        return ResponseEntity.noContent().build();
     }
 }

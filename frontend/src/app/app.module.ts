@@ -64,6 +64,7 @@ import { SellerCouponsComponent } from './components/seller-coupons/seller-coupo
 import { CouponFormComponent } from './components/coupon-form/coupon-form.component';
 import { NotificationsComponent } from './components/notifications/notifications.component';
 import { ContactComponent } from './components/contact/contact.component';
+import { AdminReviewsComponent } from './components/admin-reviews/admin-reviews.component';
 import { ImageUrlPipe } from './pipes/image-url.pipe';
 
 // Guards & Interceptor
@@ -95,6 +96,7 @@ import { AuthInterceptor } from './interceptors/auth.interceptor';
     CouponFormComponent,
     NotificationsComponent,
     ContactComponent,
+    AdminReviewsComponent,
     ImageUrlPipe,
   ],
   imports: [

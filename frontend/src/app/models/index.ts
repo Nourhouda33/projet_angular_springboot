@@ -108,7 +108,8 @@ export interface CartLine {
   nomProduit: string;
   imageUrl?: string;
   infoVariante?: string;
-  prixUnitaire: number;
+  prixUnitaire: number;  // mappé depuis "prix" du backend
+  prix: number;          // champ réel renvoyé par le backend
   quantite: number;
   sousTotal: number;
 }
@@ -202,8 +203,12 @@ export interface Review {
   id: number;
   note: number;
   commentaire?: string;
-  nomAuteur: string;
+  nomAuteur: string;    // utilisé dans product-details (champ renvoyé par backend = nomClient)
+  nomClient?: string;   // alias backend
+  nomProduit?: string;
+  produitId?: number;
   dateCreation: string;
+  approuve?: boolean;
 }
 
 export interface ReviewRequest {

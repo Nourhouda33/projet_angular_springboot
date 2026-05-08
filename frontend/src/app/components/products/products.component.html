@@ -15,14 +15,7 @@
         Soutenez les agriculteurs tunisiens et savourez<br>
         le meilleur de notre terroir.
       </p>
-      <div class="hero__actions">
-        <button class="hero__btn hero__btn--primary" (click)="clearFilters()">
-          Découvrir nos produits
-        </button>
-        <button class="hero__btn hero__btn--secondary" routerLink="/producers">
-          Nos producteurs
-        </button>
-      </div>
+      
     </div>
     <div class="hero__illustration">
       <img src="assets/images/hero-farmer.png" 
@@ -157,25 +150,7 @@
 
       <!-- Countdown -->
       <div class="weekly-product__countdown-wrap">
-        <p class="weekly-product__countdown-label">Offre valable encore :</p>
-        <div class="weekly-product__countdown">
-          <div class="countdown-unit">
-            <span class="countdown-unit__value">{{ countdown.days | number:'2.0-0' }}</span>
-            <span class="countdown-unit__label">Jours</span>
-          </div>
-          <div class="countdown-unit">
-            <span class="countdown-unit__value">{{ countdown.hours | number:'2.0-0' }}</span>
-            <span class="countdown-unit__label">Heures</span>
-          </div>
-          <div class="countdown-unit">
-            <span class="countdown-unit__value">{{ countdown.minutes | number:'2.0-0' }}</span>
-            <span class="countdown-unit__label">Minutes</span>
-          </div>
-          <div class="countdown-unit">
-            <span class="countdown-unit__value">{{ countdown.seconds | number:'2.0-0' }}</span>
-            <span class="countdown-unit__label">Secondes</span>
-          </div>
-        </div>
+        
         <button class="weekly-product__btn"
                 (click)="weeklyProduct ? viewProduct(weeklyProduct.id) : null">
           Découvrir
@@ -320,10 +295,7 @@
             <span class="product-card__placeholder-emoji">{{ getCategoryEmoji(product.category || '') }}</span>
           </div>
 
-          <!-- Wishlist button -->
-          <button class="product-card__wishlist" (click)="$event.stopPropagation()" aria-label="Favoris">
-            🤍
-          </button>
+          
 
           <!-- Badges -->
           <div class="product-card__badges">

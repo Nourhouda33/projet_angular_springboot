@@ -4,7 +4,7 @@ import { FormControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 
 // RxJS imports
-import { Subject, debounceTime, distinctUntilChanged, takeUntil, interval } from 'rxjs';
+import { Subject, debounceTime, distinctUntilChanged, takeUntil, interval, forkJoin } from 'rxjs';
 
 // Material imports
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -93,8 +93,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     this.initializeFilters();
     this.loadCategories();
-    this.loadWeeklyProduct();
-    this.loadTopProducts();
+    // Un seul appel getTopSelling() partagé entre carousel et produit de la semaine
+    this.loadTopProductsAndWeekly();
     this.startCountdown();
   }
 
@@ -255,15 +255,29 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   // Private methods
 
-  /** Charge le top produits pour le carousel */
-  loadTopProducts(): void {
+  /** Charge le top produits pour le carousel ET le produit de la semaine en un seul appel */
+  loadTopProductsAndWeekly(): void {
     this.isTopLoading = true;
     this.productService.getTopSelling().subscribe({
       next: (products) => {
         this.topProducts = products;
         this.isTopLoading = false;
+        // Produit de la semaine = le #1 des meilleures ventes (même données, 0 requête supplémentaire)
+        if (products && products.length > 0) {
+          this.weeklyProduct = products[0];
+        }
       },
-      error: () => { this.isTopLoading = false; }
+      error: () => {
+        this.isTopLoading = false;
+        // Fallback si l'endpoint échoue
+        this.productService.getProducts({ page: 0, size: 20 }).subscribe({
+          next: (page) => {
+            const promo = page.content.find(p => p.prixPromo && p.prixPromo < p.prix);
+            this.weeklyProduct = promo ?? page.content[0] ?? null;
+          },
+          error: () => { this.weeklyProduct = null; }
+        });
+      }
     });
   }
 
@@ -287,36 +301,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
   get canPrev(): boolean { return this.carouselStart > 0; }
   get canNext(): boolean { return this.carouselStart + this.topVisibleCount < this.topProducts.length; }
 
-  /** Charge le produit de la semaine = le #1 des meilleures ventes */
-  private loadWeeklyProduct(): void {
-    this.productService.getTopSelling().subscribe({
-      next: (products) => {
-        // Le #1 top selling devient le produit de la semaine
-        // Si pas de ventes encore → fallback sur le premier produit en promo
-        if (products && products.length > 0) {
-          this.weeklyProduct = products[0];
-        } else {
-          // Fallback : premier produit en promo
-          this.productService.getProducts({ page: 0, size: 20, promo: true }).subscribe({
-            next: (page) => {
-              this.weeklyProduct = page.content[0] ?? null;
-            },
-            error: () => { this.weeklyProduct = null; }
-          });
-        }
-      },
-      error: () => {
-        // Fallback si l'endpoint échoue
-        this.productService.getProducts({ page: 0, size: 20 }).subscribe({
-          next: (page) => {
-            const promo = page.content.find(p => p.prixPromo && p.prixPromo < p.prix);
-            this.weeklyProduct = promo ?? page.content[0] ?? null;
-          },
-          error: () => { this.weeklyProduct = null; }
-        });
-      }
-    });
-  }
+  /** Supprimé — remplacé par loadTopProductsAndWeekly() qui fait un seul appel HTTP */
+  private loadWeeklyProduct(): void { /* no-op */ }
 
   /** Démarre le compte à rebours jusqu'à la fin de la semaine (dimanche minuit) */
   private startCountdown(): void {

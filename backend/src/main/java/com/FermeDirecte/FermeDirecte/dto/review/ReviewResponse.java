@@ -10,6 +10,8 @@ public class ReviewResponse {
 
     private Long id;
     private String nomClient;
+    private String nomProduit;
+    private Long produitId;
     private Integer note;
     private String commentaire;
     private LocalDateTime dateCreation;

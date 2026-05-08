@@ -19,6 +19,7 @@ import { ManageCategoriesComponent } from './components/manage-categories/manage
 import { AdminCouponsComponent } from './components/admin-coupons/admin-coupons.component';
 import { SellerCouponsComponent } from './components/seller-coupons/seller-coupons.component';
 import { ContactComponent } from './components/contact/contact.component';
+import { AdminReviewsComponent } from './components/admin-reviews/admin-reviews.component';
 import { AuthGuard, RoleGuard } from './guards/auth.guard';
 
 const routes: Routes = [
@@ -44,6 +45,7 @@ const routes: Routes = [
       { path: 'manage-products/new', component: ManageProductsComponent, canActivate: [AuthGuard, RoleGuard], data: { roles: ['ADMIN', 'SELLER'] } },
       { path: 'manage-categories', component: ManageCategoriesComponent, canActivate: [AuthGuard, RoleGuard], data: { roles: ['ADMIN'] } },
       { path: 'admin/coupons',     component: AdminCouponsComponent,     canActivate: [AuthGuard, RoleGuard], data: { roles: ['ADMIN'] } },
+      { path: 'admin/reviews',     component: AdminReviewsComponent,     canActivate: [AuthGuard, RoleGuard], data: { roles: ['ADMIN'] } },
       { path: 'seller/coupons',    component: SellerCouponsComponent,    canActivate: [AuthGuard, RoleGuard], data: { roles: ['SELLER'] } },
       { path: 'contact',           component: ContactComponent },
     ]

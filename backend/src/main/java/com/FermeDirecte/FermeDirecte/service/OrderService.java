@@ -277,13 +277,14 @@ public class OrderService {
         log.info("Nombre de commandes trouvées pour le vendeur {}: {}", email, commandesVendeur.size());
         
         return commandesVendeur.stream()
+                .sorted((a, b) -> b.getDateCommande().compareTo(a.getDateCommande()))
                 .map(this::toResponse)
                 .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
     public List<OrderResponse> toutesCommandes() {
-        return orderRepository.findAll()
+        return orderRepository.findAllByOrderByDateCommandeDesc()
                 .stream()
                 .map(this::toResponse)
                 .collect(Collectors.toList());

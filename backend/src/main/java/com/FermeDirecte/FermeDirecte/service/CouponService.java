@@ -8,6 +8,7 @@ import com.FermeDirecte.FermeDirecte.enums.Role;
 import com.FermeDirecte.FermeDirecte.repository.CouponRepository;
 import com.FermeDirecte.FermeDirecte.repository.CouponUsageRepository;
 import com.FermeDirecte.FermeDirecte.repository.UserRepository;
+import com.FermeDirecte.FermeDirecte.repository.CartRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +26,7 @@ public class CouponService {
     private final CouponRepository couponRepository;
     private final CouponUsageRepository couponUsageRepository;
     private final UserRepository userRepository;
+    private final CartRepository cartRepository;
 
     // ==================== CRÉATION ====================
 
@@ -141,11 +143,11 @@ public class CouponService {
     // ==================== VALIDATION & CALCUL ====================
 
     @Transactional(readOnly = true)
-    public CouponValidationResponse validateCoupon(String code, String email, BigDecimal sousTotal, 
+    public CouponValidationResponse validateCoupon(String code, String email, BigDecimal sousTotal,
                                                      BigDecimal fraisLivraison, List<Long> categoryIds) {
         User user = userRepository.findByEmail(email)
             .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
-        
+
         Coupon coupon = couponRepository.findByCodeIgnoreCase(code)
             .orElseThrow(() -> new RuntimeException("Code coupon invalide"));
 
@@ -165,10 +167,29 @@ public class CouponService {
                 .build();
         }
 
-        // Vérifier les catégories
+        // Vérifier les catégories — si le coupon a des restrictions,
+        // on récupère les catégories réelles du panier depuis la base de données
         if (!coupon.getCategoriesApplicables().isEmpty()) {
-            boolean hasApplicableCategory = categoryIds.stream()
+            // Récupérer les catégories réelles des produits du panier de l'utilisateur
+            List<Long> cartCategoryIds = cartRepository.findByUser_Id(user.getId())
+                .map(cart -> cart.getLignes().stream()
+                    .flatMap(item -> item.getProduit().getCategories().stream())
+                    .map(category -> category.getId())
+                    .distinct()
+                    .collect(java.util.stream.Collectors.toList()))
+                .orElse(java.util.List.of());
+
+            // Fusionner avec les categoryIds envoyés par le frontend (au cas où)
+            List<Long> allCategoryIds = new java.util.ArrayList<>(cartCategoryIds);
+            if (categoryIds != null) {
+                categoryIds.stream()
+                    .filter(id -> !allCategoryIds.contains(id))
+                    .forEach(allCategoryIds::add);
+            }
+
+            boolean hasApplicableCategory = allCategoryIds.stream()
                 .anyMatch(coupon::isApplicableToCategory);
+
             if (!hasApplicableCategory) {
                 return CouponValidationResponse.builder()
                     .valide(false)

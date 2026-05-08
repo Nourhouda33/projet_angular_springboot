@@ -254,7 +254,7 @@
           <div class="recap-item" *ngFor="let item of cart.lignes">
             <span class="recap-name">{{ item.nomProduit }}</span>
             <span class="recap-qty">x{{ item.quantite }}</span>
-            <span class="recap-price">{{ (item.prixUnitaire * item.quantite) | number:'1.2-2' }} DT</span>
+            <span class="recap-price">{{ (item.prix * item.quantite) | number:'1.2-2' }} DT</span>
           </div>
 
           <div class="recap-totals">

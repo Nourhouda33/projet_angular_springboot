@@ -8,6 +8,9 @@ import com.FermeDirecte.FermeDirecte.exception.ResourceNotFoundException;
 import com.FermeDirecte.FermeDirecte.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -62,8 +65,9 @@ public class ProductService {
     }
 
     // -------------------------------------------------------
-    // Top-selling : top 10 produits
+    // Top-selling : top 10 produits (mis en cache 10 minutes)
     // -------------------------------------------------------
+    @Cacheable("topSelling")
     @Transactional(readOnly = true)
     public List<ProductResponse> topSelling() {
         Pageable top10 = PageRequest.of(0, 10);
@@ -131,6 +135,9 @@ public class ProductService {
                 .map(this::toResponse);
     }
 
+    @Caching(evict = {
+        @CacheEvict(value = "topSelling", allEntries = true)
+    })
     @Transactional
     public ProductResponse creer(ProductRequest request, String email) {
         log.info("=== CRÉATION PRODUIT ===");
@@ -196,6 +203,9 @@ public class ProductService {
         return toResponse(product);
     }
 
+    @Caching(evict = {
+        @CacheEvict(value = "topSelling", allEntries = true)
+    })
     @Transactional
     public ProductResponse modifier(Long id, ProductRequest request, String email) {
 

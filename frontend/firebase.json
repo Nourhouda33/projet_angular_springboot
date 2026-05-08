@@ -1,6 +1,12 @@
 {
   "hosting": {
     "public": "dist/ferme-directe",
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ],
     "ignore": [
       "firebase.json",
       "**/.*",
@@ -8,3 +14,4 @@
     ]
   }
 }
+

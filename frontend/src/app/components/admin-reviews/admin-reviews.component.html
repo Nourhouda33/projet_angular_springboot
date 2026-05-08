@@ -1,0 +1,146 @@
+<div class="reviews-admin-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <mat-icon>rate_review</mat-icon>
+      <div>
+        <h2>Gestion des Avis</h2>
+        <p>Modérez les avis clients — désactivez ceux qui sont inappropriés</p>
+      </div>
+    </div>
+    <button class="refresh-btn" (click)="loadReviews()">
+      <mat-icon>refresh</mat-icon>
+      Actualiser
+    </button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row" *ngIf="!isLoading">
+    <div class="stat-card stat-total">
+      <mat-icon>forum</mat-icon>
+      <div>
+        <span class="stat-num">{{ reviews.length }}</span>
+        <span class="stat-label">Total avis</span>
+      </div>
+    </div>
+    <div class="stat-card stat-active">
+      <mat-icon>visibility</mat-icon>
+      <div>
+        <span class="stat-num">{{ totalActifs }}</span>
+        <span class="stat-label">Visibles</span>
+      </div>
+    </div>
+    <div class="stat-card stat-inactive">
+      <mat-icon>visibility_off</mat-icon>
+      <div>
+        <span class="stat-num">{{ totalInactifs }}</span>
+        <span class="stat-label">Masqués</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="filters-bar">
+    <div class="search-box">
+      <mat-icon>search</mat-icon>
+      <input
+        type="text"
+        placeholder="Rechercher par client, produit ou commentaire..."
+        [(ngModel)]="searchText"
+        (input)="applyFilters()"
+      />
+    </div>
+    <div class="filter-tabs">
+      <button [class.active]="filterStatus === 'all'"      (click)="filterStatus='all';      applyFilters()">Tous ({{ reviews.length }})</button>
+      <button [class.active]="filterStatus === 'active'"   (click)="filterStatus='active';   applyFilters()">Visibles ({{ totalActifs }})</button>
+      <button [class.active]="filterStatus === 'inactive'" (click)="filterStatus='inactive'; applyFilters()">Masqués ({{ totalInactifs }})</button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="isLoading">
+    <mat-spinner diameter="36"></mat-spinner>
+    <p>Chargement des avis...</p>
+  </div>
+
+  <!-- Empty -->
+  <div class="empty-state" *ngIf="!isLoading && filteredReviews.length === 0">
+    <mat-icon>rate_review</mat-icon>
+    <p>Aucun avis trouvé</p>
+  </div>
+
+  <!-- Table -->
+  <div class="reviews-table-wrap" *ngIf="!isLoading && filteredReviews.length > 0">
+    <table class="reviews-table">
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>Produit</th>
+          <th>Note</th>
+          <th>Commentaire</th>
+          <th>Date</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let review of filteredReviews" [class.row-inactive]="!review.approuve">
+
+          <!-- Client -->
+          <td class="td-client">
+            <div class="client-avatar">{{ (review.nomClient ?? review.nomAuteur ?? '?').charAt(0).toUpperCase() }}</div>
+            <span>{{ review.nomClient ?? review.nomAuteur }}</span>
+          </td>
+
+          <!-- Produit -->
+          <td class="td-product">
+            <span class="product-name">{{ review.nomProduit ?? '—' }}</span>
+          </td>
+
+          <!-- Note -->
+          <td class="td-stars">
+            <div class="stars-row">
+              <mat-icon *ngFor="let s of getStars(review.note ?? 0)"
+                        [class.star-filled]="s <= (review.note ?? 0)">star</mat-icon>
+            </div>
+            <span class="note-num">{{ review.note }}/5</span>
+          </td>
+
+          <!-- Commentaire -->
+          <td class="td-comment">
+            <span class="comment-text" *ngIf="review.commentaire">{{ review.commentaire }}</span>
+            <span class="no-comment" *ngIf="!review.commentaire">Aucun commentaire</span>
+          </td>
+
+          <!-- Date -->
+          <td class="td-date">{{ review.dateCreation | date:'dd/MM/yyyy' }}</td>
+
+          <!-- Statut -->
+          <td class="td-status">
+            <span class="badge" [class.badge-active]="review.approuve" [class.badge-inactive]="!review.approuve">
+              <mat-icon>{{ review.approuve ? 'visibility' : 'visibility_off' }}</mat-icon>
+              {{ review.approuve ? 'Visible' : 'Masqué' }}
+            </span>
+          </td>
+
+          <!-- Actions -->
+          <td class="td-actions">
+            <button class="action-btn toggle-btn"
+                    [class.btn-deactivate]="review.approuve"
+                    [class.btn-activate]="!review.approuve"
+                    (click)="toggleStatus(review)"
+                    [matTooltip]="review.approuve ? 'Masquer cet avis' : 'Rendre visible'">
+              <mat-icon>{{ review.approuve ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <button class="action-btn delete-btn" (click)="supprimer(review)" matTooltip="Supprimer définitivement">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
