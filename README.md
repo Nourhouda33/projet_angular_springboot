@@ -4,15 +4,7 @@
 
 🌐 **Site en ligne :** [fermedirect-ab9b5.web.app](https://fermedirect-ab9b5.web.app)
 
----
 
-## 📸 Aperçu
-
-| Page d'accueil | Catalogue | Panier | Dashboard Admin |
-|---|---|---|---|
-| Hero banner + Top produits | Filtres + Pagination | Récapitulatif moderne | Graphiques + KPIs |
-
----
 
 ## ✨ Fonctionnalités
 
