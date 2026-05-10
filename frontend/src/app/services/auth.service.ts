@@ -12,7 +12,7 @@ export class AuthService {
   private readonly REFRESH_KEY: string = 'fd_refresh_token';
   private readonly USER_KEY: string = 'fd_user';
 
-  // Observable pour l'état de connexion
+  // Observable pour l'état de connexion verifier esque le token existe ou non a partire de local storge
   private loggedIn$: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(this.hasToken());
 
   // Injection de dépendances
@@ -28,7 +28,7 @@ export class AuthService {
     const payload = {
       email: req.email,
       motDePasse: req.motDePasse,
-      password: req.motDePasse   // compatibilité backend
+      password: req.motDePasse   
     };
     return this.http.post<AuthResponse>(`${environment.apiUrl}/auth/login`, payload).pipe(
       tap(res => this.saveSession(res))

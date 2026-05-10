@@ -217,11 +217,11 @@ public class OrderService {
         cart.getLignes().clear();
         cartRepository.save(cart);
 
-        // Notification : commande passée
+        // Notification : commande passée par le client
         notificationService.create(
                 user.getId(),
-                "Commande confirmée",
-                "Votre commande #" + order.getNumeroCommande() + " a été confirmée",
+                "Commande passée avec succès",
+                "Votre commande #" + order.getNumeroCommande() + " a été passée avec succès. Nous la traitons dès que possible.",
                 "ORDER_UPDATE",
                 "/orders/" + order.getId()
         );
@@ -297,8 +297,15 @@ public class OrderService {
 
         order.setStatut(statut);
 
-        if (statut == OrderStatus.PAID) {
+        // Paiement → PAID uniquement quand DELIVERED (paiement à la livraison)
+        // Pour tous les autres statuts, le paiement reste EN ATTENTE
+        if (statut == OrderStatus.DELIVERED) {
             order.setStatutPaiement(PaymentStatus.PAID);
+        } else if (statut == OrderStatus.CANCELLED) {
+            // Si annulé après paiement → remboursé
+            if (order.getStatutPaiement() == PaymentStatus.PAID) {
+                order.setStatutPaiement(PaymentStatus.REFUNDED);
+            }
         }
 
         Order saved = orderRepository.save(order);
@@ -314,13 +321,11 @@ public class OrderService {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Commande introuvable"));
 
-        // Vérifier si l'utilisateur est un vendeur et si la commande contient ses produits
         User user = getUser(email);
         boolean isAdmin = user.getRole().name().equals("ADMIN");
         boolean isSeller = user.getRole().name().equals("SELLER");
 
         if (isSeller && !isAdmin) {
-            // Vérifier que la commande contient au moins un produit du vendeur
             boolean hasSellerProduct = order.getLignes().stream()
                     .anyMatch(item -> item.getProduit().getSellerProfile() != null &&
                             item.getProduit().getSellerProfile().getUser().getId().equals(user.getId()));
@@ -332,8 +337,13 @@ public class OrderService {
 
         order.setStatut(statut);
 
-        if (statut == OrderStatus.PAID) {
+        // Paiement → PAID uniquement quand DELIVERED (paiement à la livraison)
+        if (statut == OrderStatus.DELIVERED) {
             order.setStatutPaiement(PaymentStatus.PAID);
+        } else if (statut == OrderStatus.CANCELLED) {
+            if (order.getStatutPaiement() == PaymentStatus.PAID) {
+                order.setStatutPaiement(PaymentStatus.REFUNDED);
+            }
         }
 
         Order saved = orderRepository.save(order);
@@ -408,12 +418,12 @@ public class OrderService {
         String message;
 
         switch (order.getStatut()) {
-            case PAID       -> { titre = "Paiement confirmé";   message = "Le paiement de votre commande #" + order.getNumeroCommande() + " a été confirmé"; }
-            case PROCESSING -> { titre = "En préparation";      message = "Votre commande #" + order.getNumeroCommande() + " est en cours de préparation"; }
-            case SHIPPED    -> { titre = "Commande expédiée";   message = "Votre commande #" + order.getNumeroCommande() + " est en route !"; }
-            case DELIVERED  -> { titre = "Commande livrée";     message = "Votre commande #" + order.getNumeroCommande() + " a été livrée. Merci !"; }
-            case CANCELLED  -> { titre = "Commande annulée";    message = "Votre commande #" + order.getNumeroCommande() + " a été annulée"; }
-            default         -> { titre = "Mise à jour commande"; message = "Le statut de votre commande #" + order.getNumeroCommande() + " a changé"; }
+            case PAID       -> { titre = "Commande confirmée";   message = "Votre commande #" + order.getNumeroCommande() + " a été confirmée par notre équipe"; }
+            case PROCESSING -> { titre = "En préparation";       message = "Votre commande #" + order.getNumeroCommande() + " est en cours de préparation"; }
+            case SHIPPED    -> { titre = "Commande expédiée";    message = "Votre commande #" + order.getNumeroCommande() + " est en route !"; }
+            case DELIVERED  -> { titre = "Commande livrée";      message = "Votre commande #" + order.getNumeroCommande() + " a été livrée. Merci pour votre confiance !"; }
+            case CANCELLED  -> { titre = "Commande annulée";     message = "Votre commande #" + order.getNumeroCommande() + " a été annulée"; }
+            default         -> { titre = "Mise à jour commande"; message = "Le statut de votre commande #" + order.getNumeroCommande() + " a été mis à jour"; }
         }
 
         notificationService.create(

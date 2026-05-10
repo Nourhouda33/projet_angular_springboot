@@ -1,4 +1,3 @@
-// src/app/interceptors/auth.interceptor.ts
 import { Injectable } from '@angular/core';
 import {
   HttpRequest,
@@ -55,10 +54,17 @@ export class AuthInterceptor implements HttpInterceptor {
         }
 
         if (error.status === 403) {
-          this.snackBar.open('Accès refusé.', 'Fermer', {
-            duration: 3000,
-            panelClass: ['error-snack']
-          });
+          // Ne pas afficher "Accès refusé" pour les endpoints de notifications
+          // (appelés au démarrage même sans être connecté)
+          const isNotifEndpoint = request.url.includes('/notifications');
+          const isLoggedIn = !!this.authService.getToken();
+
+          if (!isNotifEndpoint && isLoggedIn) {
+            this.snackBar.open('Accès refusé.', 'Fermer', {
+              duration: 3000,
+              panelClass: ['error-snack']
+            });
+          }
         } else if (error.status === 0) {
           this.snackBar.open('Impossible de contacter le serveur.', 'Fermer', {
             duration: 4000,
