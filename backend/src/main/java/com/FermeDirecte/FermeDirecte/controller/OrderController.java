@@ -38,6 +38,7 @@ public class OrderController {
     }
 
     // ✅ MES COMMANDES — route principale du sujet
+    @Operation(summary = "Historique de mes commandes")
     @GetMapping("/my")
     public ResponseEntity<List<OrderResponse>> getMyOrdersAlias(
             @AuthenticationPrincipal UserDetails userDetails) {
@@ -47,6 +48,7 @@ public class OrderController {
     }
 
     // ✅ MES COMMANDES — route alternative (compatibilité frontend)
+    @Operation(summary = "Historique de mes commandes (route alternative)")
     @GetMapping("/my-orders")
     public ResponseEntity<List<OrderResponse>> getMyOrders(
             @AuthenticationPrincipal UserDetails userDetails) {
@@ -57,6 +59,7 @@ public class OrderController {
     }
 
     // ✅ COMMANDES DU VENDEUR
+    @Operation(summary = "Commandes reçues par le vendeur")
     @GetMapping("/seller-orders")
     @PreAuthorize("hasRole('SELLER')")
     public ResponseEntity<List<OrderResponse>> getSellerOrders(
@@ -68,6 +71,7 @@ public class OrderController {
     }
 
     // ✅ TOUTES LES COMMANDES (ADMIN)
+    @Operation(summary = "Toutes les commandes (ADMIN)")
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<OrderResponse>> getAllOrders() {
@@ -104,6 +108,7 @@ public class OrderController {
     }
 
     // ✅ MODIFIER ADRESSE DE LIVRAISON (ADMIN)
+    @Operation(summary = "Modifier l’adresse de livraison (ADMIN)")
     @PutMapping("/{id}/address")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<OrderResponse> updateAddress(

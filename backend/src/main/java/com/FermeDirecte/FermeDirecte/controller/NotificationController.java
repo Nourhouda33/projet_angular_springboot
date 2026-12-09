@@ -1,5 +1,7 @@
 package com.FermeDirecte.FermeDirecte.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import com.FermeDirecte.FermeDirecte.dto.notification.NotificationCountDTO;
 import com.FermeDirecte.FermeDirecte.dto.notification.NotificationDTO;
 import com.FermeDirecte.FermeDirecte.service.NotificationService;
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Tag(name = "Notifications", description = "Notifications de changement de statut (FD-12)")
 @RestController
 @RequestMapping("/api/notifications")
 @RequiredArgsConstructor
@@ -21,6 +24,7 @@ public class NotificationController {
     private final NotificationService notificationService;
 
     /** GET /api/notifications — Liste des notifications de l'utilisateur connecté */
+    @Operation(summary = "Lister mes notifications")
     @GetMapping
     public ResponseEntity<List<NotificationDTO>> getMesNotifications(
             @AuthenticationPrincipal UserDetails userDetails) {
@@ -29,6 +33,7 @@ public class NotificationController {
     }
 
     /** GET /api/notifications/count — Nombre total et non lues */
+    @Operation(summary = "Nombre de notifications non lues")
     @GetMapping("/count")
     public ResponseEntity<NotificationCountDTO> getCount(
             @AuthenticationPrincipal UserDetails userDetails) {
@@ -37,6 +42,7 @@ public class NotificationController {
     }
 
     /** PUT /api/notifications/{id}/lire — Marquer une notification comme lue */
+    @Operation(summary = "Marquer une notification comme lue")
     @PutMapping("/{id}/lire")
     public ResponseEntity<NotificationDTO> marquerLue(
             @PathVariable Long id,
@@ -46,6 +52,7 @@ public class NotificationController {
     }
 
     /** PUT /api/notifications/lire-tout — Marquer toutes comme lues */
+    @Operation(summary = "Tout marquer comme lu")
     @PutMapping("/lire-tout")
     public ResponseEntity<Void> marquerToutesLues(
             @AuthenticationPrincipal UserDetails userDetails) {
@@ -54,6 +61,7 @@ public class NotificationController {
     }
 
     /** DELETE /api/notifications/{id} — Supprimer une notification */
+    @Operation(summary = "Supprimer une notification")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> supprimer(
             @PathVariable Long id,
