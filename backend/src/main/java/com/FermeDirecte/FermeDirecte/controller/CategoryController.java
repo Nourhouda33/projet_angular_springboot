@@ -1,6 +1,8 @@
 // src/main/java/com/FermeDirecte/FermeDirecte/controller/CategoryController.java
 package com.FermeDirecte.FermeDirecte.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import com.FermeDirecte.FermeDirecte.dto.category.CategoryRequest;
 import com.FermeDirecte.FermeDirecte.dto.category.CategoryResponse;
 import com.FermeDirecte.FermeDirecte.service.CategoryService;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Tag(name = "Catégories", description = "Catégories utilisées pour filtrer le catalogue (FD-8)")
 @RestController
 @RequestMapping("/api/categories")
 @RequiredArgsConstructor
@@ -21,12 +24,14 @@ public class CategoryController {
     private final CategoryService categoryService;
 
     /** GET arbre catégories (root + children) */
+    @Operation(summary = "Lister les catégories")
     @GetMapping
     public ResponseEntity<List<CategoryResponse>> getAllCategories() {
         return ResponseEntity.ok(categoryService.getArbre());
     }
 
     /** GET /api/categories/{id} */
+    @Operation(summary = "Consulter une catégorie")
     @GetMapping("/{id}")
     public ResponseEntity<CategoryResponse> getCategory(@PathVariable Long id) {
         return ResponseEntity.ok(categoryService.getArbre()
@@ -37,6 +42,7 @@ public class CategoryController {
     }
 
     /** POST - Admin only */
+    @Operation(summary = "Créer une catégorie (ADMIN)")
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CategoryResponse> createCategory(
@@ -47,6 +53,7 @@ public class CategoryController {
     }
 
     /** PUT - Admin only */
+    @Operation(summary = "Modifier une catégorie (ADMIN)")
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CategoryResponse> updateCategory(
@@ -57,6 +64,7 @@ public class CategoryController {
     }
 
     /** DELETE - Admin only */
+    @Operation(summary = "Supprimer une catégorie (ADMIN)")
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteCategory(@PathVariable Long id) {
