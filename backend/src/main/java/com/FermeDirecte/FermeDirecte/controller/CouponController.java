@@ -1,6 +1,8 @@
 // src/main/java/com/FermeDirecte/FermeDirecte/controller/CouponController.java
 package com.FermeDirecte.FermeDirecte.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import com.FermeDirecte.FermeDirecte.dto.coupon.*;
 import com.FermeDirecte.FermeDirecte.service.CouponService;
 import jakarta.validation.Valid;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.util.List;
 
+@Tag(name = "Coupons", description = "Codes promo : création, blocage et validation (FD-14)")
 @RestController
 @RequestMapping("/api/coupons")
 @RequiredArgsConstructor
@@ -25,6 +28,7 @@ public class CouponController {
 
     // ==================== ADMIN ====================
 
+    @Operation(summary = "Créer un coupon global (ADMIN)")
     @PostMapping("/admin")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CouponResponse> createGlobalCoupon(
@@ -52,6 +56,7 @@ public class CouponController {
         return ResponseEntity.ok(couponService.getAllSellers());
     }
 
+    @Operation(summary = "Bloquer un coupon (ADMIN)")
     @PutMapping("/admin/{id}/block")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> blockCoupon(@PathVariable Long id) {
@@ -59,6 +64,7 @@ public class CouponController {
         return ResponseEntity.ok().build();
     }
 
+    @Operation(summary = "Débloquer un coupon (ADMIN)")
     @PutMapping("/admin/{id}/unblock")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> unblockCoupon(@PathVariable Long id) {
@@ -68,6 +74,7 @@ public class CouponController {
 
     // ==================== VENDEUR ====================
 
+    @Operation(summary = "Créer un coupon vendeur")
     @PostMapping("/seller")
     @PreAuthorize("hasRole('SELLER')")
     public ResponseEntity<CouponResponse> createSellerCoupon(
@@ -154,6 +161,7 @@ public class CouponController {
     // ==================== CLIENT ====================
 
     // ✅ VALIDER COUPON — POST avec params (existant, utilisé par le frontend)
+    @Operation(summary = "Valider un coupon sur un panier (date d’expiration, montant minimum)")
     @PostMapping("/validate")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<CouponValidationResponse> validateCoupon(
@@ -174,6 +182,7 @@ public class CouponController {
     }
 
     // ✅ VALIDER COUPON — GET /{code} (conforme sujet ShopFlow)
+    @Operation(summary = "Vérifier un code promo")
     @GetMapping("/validate/{code}")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<CouponValidationResponse> validateCouponByPath(
