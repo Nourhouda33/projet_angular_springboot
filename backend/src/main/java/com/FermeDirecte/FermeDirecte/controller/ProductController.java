@@ -90,6 +90,7 @@ public class ProductController {
     }
 
     /** GET /api/products/all — tous les produits (ADMIN) */
+    @Operation(summary = "Tous les produits, y compris inactifs (ADMIN)")
     @GetMapping("/all")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Page<ProductResponse>> getAllProducts(
@@ -114,6 +115,7 @@ public class ProductController {
     }
 
     /** GET /api/products/seller/my-products */
+    @Operation(summary = "Lister mes produits (vendeur)")
     @GetMapping("/seller/my-products")
     @PreAuthorize("hasAnyRole('SELLER','ADMIN')")
     public ResponseEntity<List<ProductResponse>> getMyProducts(
@@ -124,6 +126,7 @@ public class ProductController {
     }
 
     /** GET /api/products/seller/my-products-paginated */
+    @Operation(summary = "Lister mes produits paginés (vendeur)")
     @GetMapping("/seller/my-products-paginated")
     @PreAuthorize("hasAnyRole('SELLER','ADMIN')")
     public ResponseEntity<Page<ProductResponse>> getMyProductsPaginated(
@@ -135,6 +138,7 @@ public class ProductController {
     }
 
     /** POST /api/products */
+    @Operation(summary = "Créer un produit (prix > 0, stock >= 0)")
     @PostMapping
     @PreAuthorize("hasAnyRole('SELLER','ADMIN')")
     public ResponseEntity<ProductResponse> createProduct(
@@ -145,6 +149,7 @@ public class ProductController {
     }
 
     /** PUT /api/products/{id} */
+    @Operation(summary = "Modifier un produit et son stock")
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('SELLER','ADMIN')")
     public ResponseEntity<ProductResponse> updateProduct(
@@ -157,6 +162,7 @@ public class ProductController {
     }
 
     /** DELETE /api/products/{id} — soft delete */
+    @Operation(summary = "Supprimer un produit")
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('SELLER','ADMIN')")
     public ResponseEntity<Void> deleteProduct(
@@ -167,6 +173,7 @@ public class ProductController {
     }
 
     /** PATCH /api/products/{id}/toggle */
+    @Operation(summary = "Activer ou désactiver un produit")
     @PatchMapping("/{id}/toggle")
     @PreAuthorize("hasAnyRole('SELLER','ADMIN')")
     public ResponseEntity<ProductResponse> toggleProduct(
