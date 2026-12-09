@@ -1,5 +1,7 @@
 package com.FermeDirecte.FermeDirecte.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import com.FermeDirecte.FermeDirecte.dto.auth.AuthResponse;
 import com.FermeDirecte.FermeDirecte.dto.auth.ForgotPasswordRequest;
 import com.FermeDirecte.FermeDirecte.dto.auth.LoginRequest;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
+@Tag(name = "Authentification", description = "Inscription, connexion JWT et mot de passe oublié (FD-5)")
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
@@ -22,6 +25,7 @@ public class AuthController {
     private final AuthService authService;
 
     /** POST /api/auth/login */
+    @Operation(summary = "Connexion : renvoie un jeton JWT")
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(
             @Valid @RequestBody LoginRequest request) {
@@ -29,6 +33,7 @@ public class AuthController {
     }
 
     /** POST /api/auth/register */
+    @Operation(summary = "Inscription d’un client ou d’un vendeur")
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(
             @Valid @RequestBody RegisterRequest request) {
@@ -37,6 +42,7 @@ public class AuthController {
     }
 
     /** POST /api/auth/refresh */
+    @Operation(summary = "Renouveler le jeton JWT")
     @PostMapping("/refresh")
     public ResponseEntity<AuthResponse> refresh(
             @RequestBody Map<String, String> body) {
@@ -44,6 +50,7 @@ public class AuthController {
     }
 
     /** POST /api/auth/logout */
+    @Operation(summary = "Déconnexion")
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(
             @RequestBody Map<String, String> body) {
@@ -56,6 +63,7 @@ public class AuthController {
      * Body : { "email": "user@example.com" }
      * Retourne le token de réinitialisation (simulation — en prod : envoi par email)
      */
+    @Operation(summary = "Demander la réinitialisation du mot de passe")
     @PostMapping("/forgot-password")
     public ResponseEntity<Map<String, String>> forgotPassword(
             @Valid @RequestBody ForgotPasswordRequest request) {
@@ -70,6 +78,7 @@ public class AuthController {
      * POST /api/auth/reset-password
      * Body : { "token": "...", "nouveauMotDePasse": "..." }
      */
+    @Operation(summary = "Réinitialiser le mot de passe")
     @PostMapping("/reset-password")
     public ResponseEntity<Map<String, String>> resetPassword(
             @Valid @RequestBody ResetPasswordRequest request) {

@@ -10,7 +10,8 @@ import lombok.*;
 @Data @Builder @NoArgsConstructor @AllArgsConstructor
 public class RegisterRequest {
 
-    @NotBlank @Email
+    @NotBlank(message = "L'email est obligatoire")
+    @Email(message = "Format d'email invalide")
     private String email;
 
     @NotBlank
