@@ -1,0 +1,88 @@
+Issue Id,Issue Type,Summary,Description,Priority,Story Points,Sprint,Parent,Labels
+1,Epic,Comptes et sécurité,"Inscription, connexion JWT et contrôle d'accès par rôle (ADMIN / SELLER / CUSTOMER).",High,,,,FermeDirecte
+2,Epic,Catalogue et recherche,"Consultation des produits agricoles, recherche par mot-clé et filtres.",High,,,,FermeDirecte
+3,Epic,"Panier, commandes et stock","Parcours d'achat : panier, commande, décrémentation du stock, paiement simulé et suivi.",High,,,,FermeDirecte
+4,Epic,"Espace vendeur, administration et fidélisation","Gestion des produits par le vendeur, coupons, avis et tableau de bord admin.",High,,,,FermeDirecte
+100,Story,Inscription et connexion sécurisée (JWT),"*User Story :* En tant que client ou vendeur, je veux créer un compte et me connecter avec mon email et mon mot de passe afin d'accéder à mon espace personnel de façon sécurisée.
+
+*Critères d'acceptation :*
+# *Given* un compte existe avec un email et un mot de passe valides, *When* l'utilisateur saisit ces identifiants et valide, *Then* il est connecté, un jeton JWT est délivré et il est redirigé vers son espace.
+# *Given* un compte existe, *When* l'utilisateur saisit un mot de passe erroné, *Then* la connexion est refusée avec le message « Identifiants invalides » et aucun jeton n'est délivré.
+
+*Justification de la priorité :* Prérequis de toutes les autres fonctions ; risque R3 (fuite de données).",Highest,5,Sprint 1,1,FermeDirecte
+101,Story,Accès aux fonctions selon le rôle,"*User Story :* En tant qu’administrateur, je veux que chaque rôle n'accède qu'aux fonctions qui lui sont autorisées afin de protéger les données et les actions sensibles (exigence NF1).
+
+*Critères d'acceptation :*
+# *Given* un utilisateur connecté avec le rôle CUSTOMER, *When* il appelle une route réservée à ADMIN, *Then* l'accès est refusé (HTTP 403) et aucune donnée n'est renvoyée.
+
+*Justification de la priorité :* Exigence non fonctionnelle NF1 ; conditionne la sécurité de toute l'application.",Highest,3,Sprint 1,1,FermeDirecte
+102,Story,Consulter le catalogue des produits,"*User Story :* En tant que visiteur ou client, je veux consulter la liste des produits et leur fiche détaillée afin de découvrir l'offre des producteurs avant d'acheter.
+
+*Critères d'acceptation :*
+# *Given* des produits actifs existent, *When* le client ouvre le catalogue, *Then* la liste affiche nom, prix, image et disponibilité de chaque produit.
+# *Given* un produit existe, *When* le client ouvre sa fiche, *Then* la description, le prix, le vendeur et le stock disponible sont affichés.
+
+*Justification de la priorité :* Point d'entrée du parcours d'achat (F2).",High,3,Sprint 1,2,FermeDirecte
+103,Story,Rechercher et filtrer les produits,"*User Story :* En tant que client, je veux rechercher un produit par mot-clé et filtrer par catégorie et prix afin de trouver rapidement le produit qui m'intéresse.
+
+*Critères d'acceptation :*
+# *Given* des produits « Tomates » et « Pommes » existent, *When* le client recherche « tomate », *Then* seuls les produits dont le nom contient « tomate » sont affichés.
+# *Given* aucun produit ne correspond, *When* le client lance la recherche, *Then* le message « Aucun produit trouvé » est affiché.
+
+*Justification de la priorité :* Améliore la conversion ; exigence F3.",High,5,Sprint 1,2,FermeDirecte
+104,Story,Gérer mon panier,"*User Story :* En tant que client, je veux ajouter, modifier et retirer des produits de mon panier afin de préparer ma commande avant de la valider.
+
+*Critères d'acceptation :*
+# *Given* un produit a un stock de 10, *When* le client ajoute 3 unités au panier, *Then* le panier contient 3 unités et le total est recalculé.
+# *Given* un produit a un stock de 10, *When* le client demande 11 unités, *Then* l'ajout est refusé avec un message de stock insuffisant.
+
+*Justification de la priorité :* Étape obligatoire avant la commande (F4).",High,3,Sprint 1,3,FermeDirecte
+105,Story,Passer une commande avec mise à jour du stock,"*User Story :* En tant que client, je veux valider mon panier en commande afin d'acheter les produits en étant sûr qu'ils sont disponibles.
+
+*Critères d'acceptation :*
+# *Given* le stock est suffisant, *When* le client valide la commande, *Then* la commande est créée et le stock est décrémenté de la quantité commandée.
+# *Given* le stock est insuffisant, *When* le client valide la commande, *Then* un message d'erreur est affiché et le stock n'est pas décrémenté.
+
+*Justification de la priorité :* Cœur métier ; risque R2 (erreur de stock) jugé critique.",Highest,8,Sprint 1,3,FermeDirecte
+106,Story,Payer la commande à la livraison,"*User Story :* En tant que client, je veux que le paiement de ma commande soit enregistré à la livraison afin de payer en confiance une fois les produits reçus.
+
+*Critères d'acceptation :*
+# *Given* une commande « Expédiée » avec un paiement « En attente » existe, *When* le vendeur ou l'administrateur passe son statut à « Livrée », *Then* le statut de paiement passe à « Payé » (PAID).
+# *Given* une commande déjà payée existe, *When* elle est annulée, *Then* le paiement passe à « Remboursé » (REFUNDED) et le stock est restitué.
+
+*Justification de la priorité :* Clôture le parcours d'achat ; paiement à la livraison, le paiement bancaire réel est hors périmètre.",Medium,3,Sprint 2,3,FermeDirecte
+107,Story,Suivre mes commandes et être notifié,"*User Story :* En tant que client, je veux consulter l'historique et le statut de mes commandes et recevoir une notification à chaque changement afin de savoir où en est ma commande.
+
+*Critères d'acceptation :*
+# *Given* le client a passé deux commandes, *When* il ouvre « Mes commandes », *Then* les deux commandes sont listées avec date, montant et statut.
+# *Given* une commande du client existe, *When* le vendeur change son statut en « Expédiée », *Then* une notification apparaît dans l'espace du client.
+
+*Justification de la priorité :* Exigence F7 ; réduit les sollicitations du support.",Medium,3,Sprint 2,3,FermeDirecte
+108,Story,Gérer mes produits et mon stock (vendeur),"*User Story :* En tant que vendeur, je veux créer, modifier et retirer mes produits et mettre à jour leur stock afin de tenir mon offre à jour.
+
+*Critères d'acceptation :*
+# *Given* le vendeur est connecté, *When* il crée un produit avec nom, prix 2,500 TND et stock 50, *Then* le produit apparaît dans le catalogue avec ces valeurs.
+# *Given* le vendeur est connecté, *When* il saisit un prix négatif, *Then* l'enregistrement est refusé avec un message de validation.
+
+*Justification de la priorité :* Sans offre vendeur, pas de catalogue ; exigence F6.",High,5,Sprint 2,4,FermeDirecte
+109,Story,Appliquer un coupon de réduction,"*User Story :* En tant que client, je veux saisir un code promo valide sur mon panier afin de bénéficier d'une réduction.
+
+*Critères d'acceptation :*
+# *Given* un coupon « BIO10 » de 10 % valide jusqu'au 31/12, *When* le client l'applique le 31/12 sur un panier de 50 TND, *Then* le total devient 45 TND.
+# *Given* le coupon « BIO10 » a expiré, *When* le client l'applique, *Then* le coupon est refusé et le total est inchangé.
+
+*Justification de la priorité :* Levier commercial apprécié des vendeurs, non bloquant pour le MVP.",Medium,3,Sprint 2,4,FermeDirecte
+110,Story,Laisser un avis sur un produit acheté,"*User Story :* En tant que client, je veux noter de 1 à 5 et commenter un produit que j'ai acheté afin de partager mon expérience avec les autres clients.
+
+*Critères d'acceptation :*
+# *Given* le client a reçu le produit, *When* il soumet une note de 4 et un commentaire, *Then* l'avis apparaît sur la fiche et la note moyenne est mise à jour.
+# *Given* le client n'a pas acheté le produit, *When* il tente de laisser un avis, *Then* l'action est refusée.
+
+*Justification de la priorité :* Valeur de confiance, mais non indispensable à la vente.",Low,2,Sprint 2,4,FermeDirecte
+111,Story,Consulter les tableaux de bord administrateur et vendeur,"*User Story :* En tant qu’administrateur ou vendeur, je veux voir les indicateurs clés de la plateforme ou de ma boutique afin de piloter l'activité et d'anticiper les ruptures.
+
+*Critères d'acceptation :*
+# *Given* des commandes existent, *When* l'administrateur ouvre son tableau de bord, *Then* le nombre d'utilisateurs, de commandes, le chiffre d'affaires et les produits les plus vendus sont affichés.
+# *Given* un produit du vendeur a un stock inférieur à 10, *When* le vendeur ouvre son tableau de bord, *Then* le produit apparaît dans la liste « Stock faible ».
+
+*Justification de la priorité :* Exigence F8 ; aide au pilotage, après le parcours d'achat.",Medium,5,Sprint 2,4,FermeDirecte

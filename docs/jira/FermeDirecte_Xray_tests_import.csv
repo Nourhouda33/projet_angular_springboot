@@ -1,0 +1,24 @@
+TCID,Test Type,Summary,Description,Priority,Labels,Precondition,Action,Data,Expected Result,Requirement
+1,Manual,[Positif] Connexion réussie avec identifiants valides,Données de test : Email : client.test@fermedirecte.tn / Mot de passe : Test@1234,High,Positif,Compte client actif client.test@fermedirecte.tn existe,Ouvrir la page de connexion,,Le formulaire de connexion est affiché,FD-5
+1,,,,,,,Saisir l'email et le mot de passe puis valider,client.test@fermedirecte.tn / Test@1234,"Connexion réussie, redirection vers l'espace client",
+1,,,,,,,Vérifier le stockage du jeton,,Un jeton JWT est présent (localStorage / en-tête Authorization),
+2,Manual,[Négatif] Connexion refusée avec mot de passe erroné,Données de test : Mot de passe : Faux@0000,High,Negatif,Compte client.test@fermedirecte.tn existe,Saisir l'email valide et un mauvais mot de passe puis valider,client.test@fermedirecte.tn / Faux@0000,"Message « Email ou mot de passe incorrect… », aucun jeton délivré",FD-5
+2,,,,,,,Tenter d'ouvrir /mes-commandes,,Redirection vers la page de connexion,
+3,Manual,[Négatif] Un CUSTOMER ne peut pas accéder à une route ADMIN,Données de test : GET /api/admin/users avec le jeton client,High,Negatif,Client connecté (rôle CUSTOMER) avec jeton valide,Envoyer GET /api/admin/users avec le jeton du client (Postman/Swagger),Authorization: Bearer <jeton client>,"Réponse HTTP 403, aucune donnée utilisateur renvoyée",FD-6
+4,Manual,[Positif] Recherche par mot-clé,Données de test : Mot-clé : tomate,Medium,Positif,Produits « Tomates cerises » et « Pommes golden » existent,Saisir « tomate » dans la barre de recherche et valider,tomate,Seul « Tomates cerises » est affiché,FD-8
+5,Manual,[Valeur limite] Filtre de prix avec prix minimum = prix maximum,Données de test : Prix min = 25 ; prix max = 25,Medium,Valeur_limite,"Produit « Miel » à 25,000 TND existe ; aucun autre produit à ce prix",Appliquer le filtre de prix min 25 et max 25,25 / 25,"Le produit « Miel » (25,000 TND) est affiché",FD-8
+5,,,,,,,"Appliquer min 25,001 et max 25,001","25,001 / 25,001",Message « Aucun produit trouvé »,
+6,Manual,[Négatif] Ajout au panier d'une quantité supérieure au stock,Données de test : Quantité : 11,Medium,Negatif,Produit « Œufs bio » avec stock = 10,Ouvrir la fiche « Œufs bio »,,Stock disponible 10 affiché,FD-9
+6,,,,,,,Saisir 11 et cliquer « Ajouter au panier »,11,"Ajout refusé, message de stock insuffisant, panier inchangé",
+7,Manual,[Positif] Commande créée et stock décrémenté (stock suffisant),Données de test : Quantité : 5,High,Positif,Client connecté ; « Pommes golden » stock = 20 ; panier vide,Ajouter 5 « Pommes golden » au panier,5,Panier : 5 unités,FD-10
+7,,,,,,,Valider la commande,,Commande créée avec statut « En attente de paiement »,
+7,,,,,,,Consulter le stock du produit,,Stock = 15,
+8,Manual,[Négatif] Commande refusée si le stock est devenu insuffisant,Données de test : Stock = 3 ; quantité = 5,High,Negatif,Client connecté ; panier contenant 5 « Pommes golden » ; le vendeur ramène le stock à 3 avant validation,Valider la commande,,"Message d'erreur de stock insuffisant, aucune commande créée",FD-10
+8,,,,,,,Consulter le stock du produit,,Stock toujours égal à 3 (aucune décrémentation),
+9,Manual,[Valeur limite] Commande de la quantité exacte du stock,Données de test : Quantité = 4,High,Valeur_limite,Client connecté ; « Fromage frais » stock = 4,Ajouter 4 « Fromage frais » et valider la commande,4,Commande créée,FD-10
+9,,,,,,,Consulter la fiche produit,,Stock = 0 et produit affiché « Rupture de stock »,
+10,Manual,[Négatif] Refus d'un produit avec prix négatif,Données de test : Nom : Huile d'olive ; prix : -5 ; stock : 10,Medium,Negatif,Vendeur connecté,Ouvrir « Ajouter un produit » et saisir les données,Huile d'olive / -5 / 10,"Message de validation sur le prix, produit non enregistré",FD-13
+11,Manual,[Valeur limite] Coupon appliqué le dernier jour de validité,Données de test : Code : BIO10,Medium,Valeur_limite,"Coupon BIO10 (10 %) dont la date d'expiration est aujourd'hui à 23:59 ; panier de 50,000 TND",Saisir BIO10 dans le panier et appliquer,BIO10,"Total = 45,000 TND",FD-14
+12,Manual,[Négatif] Coupon expiré refusé,Données de test : Code : BIO10,Medium,Negatif,"Coupon BIO10 dont la date d'expiration est hier ; panier de 50,000 TND",Saisir BIO10 et appliquer,BIO10,"Message « Ce coupon a expiré », total inchangé à 50,000 TND",FD-14
+13,Manual,[Positif] Paiement enregistré à la livraison,Données de test : PATCH /api/orders/{id}/status avec le statut DELIVERED,Medium,Positif,Commande au statut SHIPPED avec statutPaiement PENDING ; vendeur connecté,Passer la commande au statut « Livrée » depuis l'espace vendeur (ou via Swagger),DELIVERED,Statut de la commande = DELIVERED,FD-11
+13,,,,,,,Consulter la commande,,statutPaiement = PAID,
