@@ -1,5 +1,7 @@
 package com.FermeDirecte.FermeDirecte.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import com.FermeDirecte.FermeDirecte.dto.order.OrderRequest;
 import com.FermeDirecte.FermeDirecte.dto.order.OrderResponse;
 import com.FermeDirecte.FermeDirecte.enums.OrderStatus;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Tag(name = "Commandes", description = "Commande, stock, paiement à la livraison et suivi (FD-10, FD-11, FD-12)")
 @RestController
 @RequestMapping("/api/orders")
 @RequiredArgsConstructor
@@ -24,6 +27,7 @@ public class OrderController {
     private final OrderService orderService;
 
     // ✅ PASSER COMMANDE
+    @Operation(summary = "Passer une commande : vérifie et décrémente le stock")
     @PostMapping
     public ResponseEntity<OrderResponse> placeOrder(
             @Valid @RequestBody OrderRequest request,
@@ -71,6 +75,7 @@ public class OrderController {
     }
 
     // ✅ GET BY ID
+    @Operation(summary = "Consulter une commande")
     @GetMapping("/{id}")
     public ResponseEntity<OrderResponse> getOrder(
             @PathVariable Long id,
@@ -107,6 +112,7 @@ public class OrderController {
     }
 
     // ✅ ANNULER — PUT (conforme sujet ShopFlow)
+    @Operation(summary = "Annuler une commande (stock restitué)")
     @PutMapping("/{id}/cancel")
     public ResponseEntity<OrderResponse> cancelOrderPut(
             @PathVariable Long id,
@@ -117,6 +123,7 @@ public class OrderController {
     }
 
     // ✅ ANNULER — POST (compatibilité frontend existant)
+    @Operation(summary = "Annuler une commande (variante POST)")
     @PostMapping("/{id}/cancel")
     public ResponseEntity<OrderResponse> cancelOrder(
             @PathVariable Long id,
