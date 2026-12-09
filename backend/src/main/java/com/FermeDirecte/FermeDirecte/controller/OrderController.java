@@ -87,6 +87,7 @@ public class OrderController {
     }
 
     // ✅ UPDATE STATUS (ADMIN et SELLER)
+    @Operation(summary = "Changer le statut : paiement PAID à la livraison, REFUNDED si annulée après paiement")
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasAnyRole('ADMIN', 'SELLER')")
     public ResponseEntity<OrderResponse> updateStatus(
