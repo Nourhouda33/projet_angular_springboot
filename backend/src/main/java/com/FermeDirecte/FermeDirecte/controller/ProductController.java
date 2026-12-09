@@ -1,6 +1,8 @@
 // src/main/java/com/FermeDirecte/FermeDirecte/controller/ProductController.java
 package com.FermeDirecte.FermeDirecte.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import com.FermeDirecte.FermeDirecte.dto.product.ProductRequest;
 import com.FermeDirecte.FermeDirecte.dto.product.ProductResponse;
 import com.FermeDirecte.FermeDirecte.service.ProductService;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.util.List;
 
+@Tag(name = "Produits", description = "Catalogue, recherche et gestion vendeur (FD-7, FD-8, FD-13)")
 @RestController
 @RequestMapping("/api/products")
 @RequiredArgsConstructor
@@ -35,6 +38,7 @@ public class ProductController {
      *   &sortBy=prix    &sortDir=asc
      *   &page=0         &size=12
      */
+    @Operation(summary = "Lister le catalogue paginé avec filtres : mot-clé, catégorie, prix min/max, tri")
     @GetMapping
     public ResponseEntity<Page<ProductResponse>> getProducts(
             @RequestParam(defaultValue = "0")   int page,
@@ -78,6 +82,7 @@ public class ProductController {
      * GET /api/products/top-selling
      * Top 10 meilleures ventes
      */
+    @Operation(summary = "Produits les plus vendus")
     @GetMapping("/top-selling")
     public ResponseEntity<List<ProductResponse>> topSelling() {
         return ResponseEntity.ok(productService.topSelling());
@@ -101,6 +106,7 @@ public class ProductController {
     }
 
     /** GET /api/products/{id} */
+    @Operation(summary = "Consulter la fiche d’un produit")
     @GetMapping("/{id}")
     public ResponseEntity<ProductResponse> getProduct(@PathVariable Long id) {
         return ResponseEntity.ok(productService.getById(id));
