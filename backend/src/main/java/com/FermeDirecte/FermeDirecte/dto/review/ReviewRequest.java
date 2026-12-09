@@ -10,7 +10,9 @@ public class ReviewRequest {
     @NotNull
     private Long produitId;
 
-    @NotNull @Min(1) @Max(5)
+    @NotNull(message = "La note est obligatoire")
+    @Min(value = 1, message = "La note doit être comprise entre 1 et 5")
+    @Max(value = 5, message = "La note doit être comprise entre 1 et 5")
     private Integer note;
 
     private String commentaire;
