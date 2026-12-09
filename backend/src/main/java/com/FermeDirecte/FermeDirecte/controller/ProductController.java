@@ -68,6 +68,7 @@ public class ProductController {
      * GET /api/products/search?q=tomate
      * Recherche full-text (nom + description + catégorie)
      */
+    @Operation(summary = "Rechercher des produits par mot-clé")
     @GetMapping("/search")
     public ResponseEntity<Page<ProductResponse>> search(
             @RequestParam("q")                  String q,
