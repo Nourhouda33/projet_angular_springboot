@@ -1,5 +1,7 @@
 package com.FermeDirecte.FermeDirecte.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import com.FermeDirecte.FermeDirecte.dto.review.ReviewRequest;
 import com.FermeDirecte.FermeDirecte.dto.review.ReviewResponse;
 import com.FermeDirecte.FermeDirecte.service.ReviewService;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Tag(name = "Avis", description = "Avis clients et modération (FD-15)")
 @RestController
 @RequestMapping("/api/reviews")
 @RequiredArgsConstructor
@@ -22,6 +25,7 @@ public class ReviewController {
     private final ReviewService reviewService;
 
     // POST /api/reviews — Poster un avis (CUSTOMER, achat vérifié)
+    @Operation(summary = "Laisser un avis (note de 1 à 5)")
     @PostMapping
     @PreAuthorize("hasRole('CUSTOMER')")
     public ResponseEntity<ReviewResponse> posterAvis(
@@ -33,6 +37,7 @@ public class ReviewController {
     }
 
     // GET /api/reviews/product/{productId} — Avis actifs d'un produit (public)
+    @Operation(summary = "Avis visibles d’un produit")
     @GetMapping("/product/{productId}")
     public ResponseEntity<List<ReviewResponse>> getAvisParProduit(
             @PathVariable Long productId) {
@@ -41,6 +46,7 @@ public class ReviewController {
     }
 
     // GET /api/reviews — Tous les avis pour l'admin
+    @Operation(summary = "Tous les avis (ADMIN)")
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<ReviewResponse>> getAllAvis() {
@@ -48,6 +54,7 @@ public class ReviewController {
     }
 
     // PUT /api/reviews/{id}/activate — Réactiver un avis (ADMIN)
+    @Operation(summary = "Publier un avis (ADMIN)")
     @PutMapping("/{id}/activate")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ReviewResponse> activerAvis(@PathVariable Long id) {
@@ -55,6 +62,7 @@ public class ReviewController {
     }
 
     // PUT /api/reviews/{id}/deactivate — Désactiver un avis (ADMIN)
+    @Operation(summary = "Masquer un avis (ADMIN)")
     @PutMapping("/{id}/deactivate")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ReviewResponse> desactiverAvis(@PathVariable Long id) {
@@ -62,6 +70,7 @@ public class ReviewController {
     }
 
     // DELETE /api/reviews/{id} — Supprimer un avis (ADMIN)
+    @Operation(summary = "Supprimer un avis (ADMIN)")
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> supprimerAvis(@PathVariable Long id) {
