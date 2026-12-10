@@ -30,6 +30,7 @@ Pour retrouver l'historique d'une Story : `git log --oneline --grep="FD-10"`.
 | FD-14 | Appliquer un coupon de réduction | 2 | `feature/FD-14-coupons` | `backend/src/main/java/com/FermeDirecte/FermeDirecte/controller/CouponController.java`<br>`backend/src/main/java/com/FermeDirecte/FermeDirecte/service/CouponService.java`<br>`frontend/src/app/components/seller-coupons`<br>`frontend/src/app/components/admin-coupons`<br>`frontend/src/app/components/coupon-form` | FD-27, FD-28 |
 | FD-15 | Laisser un avis sur un produit acheté | 2 | `feature/FD-15-avis` | `backend/src/main/java/com/FermeDirecte/FermeDirecte/controller/ReviewController.java`<br>`backend/src/main/java/com/FermeDirecte/FermeDirecte/service/ReviewService.java`<br>`frontend/src/app/components/admin-reviews` | — |
 | FD-16 | Consulter les tableaux de bord administrateur et vendeur | 2 | `feature/FD-16-dashboard` | `backend/src/main/java/com/FermeDirecte/FermeDirecte/controller/DashboardController.java`<br>`backend/src/main/java/com/FermeDirecte/FermeDirecte/service/DashboardService.java`<br>`frontend/src/app/components/dashboard` | — |
+| FD-33 | Prédire le risque de rupture de stock à 7 jours (bonus IA) | 2 | `feature/FD-33-risque-rupture` | `ai/stock-risk/generate_data.py`<br>`ai/stock-risk/train.py`<br>`ai/stock-risk/service.py`<br>`ai/stock-risk/test_service.py`<br>`ai/stock-risk/README.md` | FD-34, FD-35, FD-36 |
 
 ## Definition of Done
 
@@ -46,4 +47,4 @@ Pour retrouver l'historique d'une Story : `git log --oneline --grep="FD-10"`.
 - `docs/jira/FermeDirecte_Jira_backlog_import.csv` : backlog (Epics + Stories).
 - `docs/jira/FermeDirecte_Xray_tests_import.csv` : 13 cas de test Xray (étapes, données, résultats attendus, Story liée).
 
-Les clés de test (FD-17 à FD-29) seront attribuées à l'import dans Xray.
+Les clés de test FD-17 à FD-29 ont été attribuées à l'import dans Xray. Les tests du bonus IA (FD-34 à FD-36) ont été créés directement dans Xray, ajoutés au Test Plan FD-30 et à l'exécution TE-2 (FD-32).
