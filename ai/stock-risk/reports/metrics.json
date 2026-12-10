@@ -1,0 +1,91 @@
+{
+  "donnees": {
+    "lignes": 4000,
+    "entrainement": 3000,
+    "test": 1000,
+    "part_rupture_totale": 0.375,
+    "part_rupture_test": 0.375
+  },
+  "modele_random_forest": {
+    "precision_rupture": 0.88,
+    "rappel_rupture": 0.923,
+    "f1_rupture": 0.901,
+    "exactitude": 0.924,
+    "matrice_confusion": {
+      "VN": 578,
+      "FP": 47,
+      "FN": 29,
+      "VP": 346
+    }
+  },
+  "regle_seuil_couverture_7j": {
+    "precision_rupture": 0.711,
+    "rappel_rupture": 0.893,
+    "f1_rupture": 0.792,
+    "exactitude": 0.824,
+    "matrice_confusion": {
+      "VN": 489,
+      "FP": 136,
+      "FN": 40,
+      "VP": 335
+    }
+  },
+  "analyse_erreurs_modele": {
+    "faux_positifs": {
+      "nombre": 47,
+      "jours_couverture_median": 5.3,
+      "part_promotion": 0.19,
+      "delai_reappro_median": 7.0,
+      "categorie_la_plus_frequente": "fruits"
+    },
+    "faux_negatifs": {
+      "nombre": 29,
+      "jours_couverture_median": 8.1,
+      "part_promotion": 0.28,
+      "delai_reappro_median": 8.0,
+      "categorie_la_plus_frequente": "huile_olive"
+    }
+  },
+  "analyse_erreurs_regle": {
+    "faux_positifs": {
+      "nombre": 136,
+      "jours_couverture_median": 5.1,
+      "part_promotion": 0.17,
+      "delai_reappro_median": 3.0,
+      "categorie_la_plus_frequente": "oeufs"
+    },
+    "faux_negatifs": {
+      "nombre": 40,
+      "jours_couverture_median": 8.2,
+      "part_promotion": 0.42,
+      "delai_reappro_median": 10.5,
+      "categorie_la_plus_frequente": "fruits"
+    }
+  },
+  "variables_les_plus_importantes": [
+    {
+      "variable": "jours_couverture",
+      "importance": 0.502
+    },
+    {
+      "variable": "stock_actuel",
+      "importance": 0.18
+    },
+    {
+      "variable": "delai_reappro_jours",
+      "importance": 0.178
+    },
+    {
+      "variable": "ventes_moy_jour",
+      "importance": 0.051
+    },
+    {
+      "variable": "promotion",
+      "importance": 0.027
+    },
+    {
+      "variable": "commandes_en_cours",
+      "importance": 0.025
+    }
+  ]
+}
